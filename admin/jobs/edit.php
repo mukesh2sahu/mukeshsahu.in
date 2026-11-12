@@ -6,9 +6,11 @@
 
 declare(strict_types=1);
 
-$pageTitle = 'Edit IT Job';
-$pageHeading = 'Edit Job Posting';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../../config/app.php';
+require_once __DIR__ . '/../../includes/auth-check.php';
+
+// Enforce admin privileges before any processing or redirect
+require_admin();
 
 $jobId = (int)($_GET['id'] ?? 0);
 $db = get_db();
@@ -106,6 +108,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
+
+$pageTitle = 'Edit IT Job';
+$pageHeading = 'Edit Job Posting';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="custom-card p-4 p-md-5">

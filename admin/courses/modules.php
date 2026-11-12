@@ -7,9 +7,11 @@
 
 declare(strict_types=1);
 
-$pageTitle = 'Manage Video Lectures';
-$pageHeading = 'Curriculum & Video Integration';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../../config/app.php';
+require_once __DIR__ . '/../../includes/auth-check.php';
+
+// Enforce admin privileges before any processing or redirect
+require_admin();
 
 $courseId = (int)($_GET['course_id'] ?? 0);
 $db = get_db();
@@ -345,6 +347,10 @@ $lecturesByModule = [];
 foreach ($allLectures as $l) {
     $lecturesByModule[$l['module_id']][] = $l;
 }
+
+$pageTitle = 'Manage Video Lectures';
+$pageHeading = 'Curriculum & Video Integration';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <!-- 1. Sleek, Space-Efficient Course Header Strip -->

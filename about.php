@@ -35,7 +35,7 @@ $twitter = get_setting('social_twitter', 'https://twitter.com');
         <div class="row align-items-center g-5">
             <div class="col-lg-4 text-center">
                 <div class="hero-avatar-frame mx-auto shadow-lg" style="width: 290px; height: 290px;">
-                    <img src="<?= ASSETS_URL ?>/images/profile-mukesh.svg?v=<?= APP_VERSION ?>" alt="<?= e($name) ?>" class="hero-avatar-img">
+                    <img src="<?= ASSETS_URL ?>/images/profile-mukesh.jpg?v=<?= APP_VERSION ?>" alt="<?= e($name) ?>" class="hero-avatar-img">
                 </div>
                 <div class="mt-4 d-flex justify-content-center gap-2">
                     <a href="<?= e($linkedin) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-custom btn-sm">
@@ -64,7 +64,7 @@ $twitter = get_setting('social_twitter', 'https://twitter.com');
                     <div class="d-flex flex-wrap gap-4 pt-3 border-top">
                         <div>
                             <div class="small text-muted text-uppercase fw-semibold">Experience</div>
-                            <div class="fw-bold fs-5 text-dark">7+ Years</div>
+                            <div class="fw-bold fs-5 text-dark"><?= max(1, (int)date('Y') - 2023) ?>+ Years</div>
                         </div>
                         <div class="border-start ps-4">
                             <div class="small text-muted text-uppercase fw-semibold">Students Mentored</div>

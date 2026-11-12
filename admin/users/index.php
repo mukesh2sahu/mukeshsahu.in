@@ -6,9 +6,11 @@
 
 declare(strict_types=1);
 
-$pageTitle = 'Manage Users';
-$pageHeading = 'User Management';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../../config/app.php';
+require_once __DIR__ . '/../../includes/auth-check.php';
+
+// Enforce admin privileges before any processing or redirect
+require_admin();
 
 $db = get_db();
 $currentAdminId = current_user_id();
@@ -60,6 +62,10 @@ $stmt = $db->query("
     ORDER BY u.id DESC
 ");
 $users = $stmt->fetchAll();
+
+$pageTitle = 'Manage Users';
+$pageHeading = 'User Management';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="custom-card p-4">

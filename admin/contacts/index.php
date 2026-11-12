@@ -6,9 +6,11 @@
 
 declare(strict_types=1);
 
-$pageTitle = 'Contact Messages';
-$pageHeading = 'User Inquiries & Messages';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../../config/app.php';
+require_once __DIR__ . '/../../includes/auth-check.php';
+
+// Enforce admin privileges before any processing or redirect
+require_admin();
 
 $db = get_db();
 
@@ -45,6 +47,10 @@ if (isset($_GET['action']) && $_GET['action'] === 'toggle_read') {
 
 // Fetch all messages
 $messages = $db->query("SELECT * FROM contact_messages ORDER BY created_at DESC")->fetchAll();
+
+$pageTitle = 'Contact Messages';
+$pageHeading = 'User Inquiries & Messages';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="custom-card p-4">

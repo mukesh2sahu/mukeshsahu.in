@@ -30,7 +30,7 @@ $metaKeywords = get_setting('seo_meta_keywords', 'Mukesh Sahu, IT Jobs, Courses,
     <meta property="og:url" content="<?= APP_URL ?>">
     <meta property="og:title" content="<?= $pageTitle ?>">
     <meta property="og:description" content="<?= $metaDesc ?>">
-    <meta property="og:image" content="<?= ASSETS_URL ?>/images/profile-mukesh.png">
+    <meta property="og:image" content="<?= ASSETS_URL ?>/images/profile-mukesh.jpg">
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

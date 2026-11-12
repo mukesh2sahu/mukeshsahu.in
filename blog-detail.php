@@ -113,7 +113,7 @@ require_once __DIR__ . '/includes/header.php';
 
                 <!-- Author info bar -->
                 <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
-                    <img src="<?= ASSETS_URL ?>/images/profile-mukesh.png" alt="<?= e($blog['author_name'] ?? 'Mukesh Sahu') ?>" class="rounded-circle border" style="width: 46px; height: 46px; object-fit: cover;">
+                    <img src="<?= ASSETS_URL ?>/images/profile-mukesh.jpg?v=<?= APP_VERSION ?>" alt="<?= e($blog['author_name'] ?? 'Mukesh Sahu') ?>" class="rounded-circle border" style="width: 46px; height: 46px; object-fit: cover; object-position: center top;">
                     <div>
                         <div class="fw-bold text-dark small mb-0"><?= e($blog['author_name'] ?? 'Mukesh Sahu') ?></div>
                         <div class="text-muted small"><?= e($blog['author_headline'] ?? 'Full Stack Software Engineer') ?></div>
@@ -166,7 +166,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="col-lg-4">
             <!-- Author Card -->
             <div class="custom-card p-4 mb-4 text-center">
-                <img src="<?= ASSETS_URL ?>/images/profile-mukesh.png" alt="Mukesh Sahu" class="rounded-circle border border-2 border-primary mb-3 mx-auto" style="width: 80px; height: 80px; object-fit: cover;">
+                <img src="<?= ASSETS_URL ?>/images/profile-mukesh.jpg?v=<?= APP_VERSION ?>" alt="Mukesh Sahu" class="rounded-circle border border-2 border-primary mb-3 mx-auto" style="width: 80px; height: 80px; object-fit: cover; object-position: center top;">
                 <h5 class="fs-5 fw-bold text-dark mb-1">Mukesh Sahu</h5>
                 <p class="text-primary small fw-semibold mb-2">Author & Technology Educator</p>
                 <p class="text-muted small mb-3">

@@ -106,7 +106,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
             <div class="col-lg-5 col-xl-5 col-xxl-4 text-center">
                 <div class="hero-avatar-wrapper">
                     <div class="hero-avatar-frame mx-auto">
-                        <img src="<?= ASSETS_URL ?>/images/profile-mukesh.svg?v=<?= APP_VERSION ?>" alt="Mukesh Sahu" class="hero-avatar-img">
+                        <img src="<?= ASSETS_URL ?>/images/profile-mukesh.jpg?v=<?= APP_VERSION ?>" alt="Mukesh Sahu" class="hero-avatar-img">
                     </div>
                     <div class="hero-badge-floating badge-top-right">
                         <div class="stat-icon-wrapper bg-primary-subtle text-primary">
@@ -114,7 +114,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                         </div>
                         <div class="text-start">
                             <div class="fw-bold fs-6 text-dark">Tech Educator</div>
-                            <div class="small text-muted">7+ Years Exp</div>
+                            <div class="small text-muted"><?= max(1, (int)date('Y') - 2023) ?>+ Years Exp</div>
                         </div>
                     </div>
                     <div class="hero-badge-floating badge-bottom-left">

@@ -249,6 +249,7 @@ a:hover {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center top;
     border-radius: 22px;
     background: #e2e8f0;
 }
@@ -315,9 +316,13 @@ a:hover {
     box-shadow: var(--shadow-card);
     transition: var(--transition);
     overflow: hidden;
-    height: 100%;
+    height: auto;
     display: flex;
     flex-direction: column;
+}
+
+.custom-card.h-100 {
+    height: 100% !important;
 }
 
 .custom-card:hover {
@@ -547,12 +552,13 @@ a:hover {
    COURSE VIDEO PLAYER & WATCH PAGE
 ======================================================== */
 .video-player-container {
-    background: #000;
+    background: #090d16;
     border-radius: var(--radius-lg);
     overflow: hidden;
     position: relative;
     padding-top: 56.25%; /* 16:9 */
-    box-shadow: var(--shadow-hover);
+    box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.25), 0 8px 10px -6px rgba(15, 23, 42, 0.2);
+    border: 1px solid rgba(226, 232, 240, 0.8);
 }
 
 .video-player-container iframe {
@@ -564,9 +570,110 @@ a:hover {
     border: 0;
 }
 
+.lecture-header-card {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    background: var(--surface-white);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.watch-lecture-card,
+.col-lg-8 > .custom-card,
+.col-lg-4 > .custom-card {
+    height: auto !important;
+    min-height: 0 !important;
+    flex-grow: 0 !important;
+}
+
+.lecture-nav-pills {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.lecture-nav-pills .nav-link {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #64748b;
+    border-radius: 8px;
+    padding: 0.55rem 1rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease;
+}
+
+.lecture-nav-pills .nav-link:hover {
+    color: #0f172a;
+    background: #f1f5f9;
+}
+
+.lecture-nav-pills .nav-link.active {
+    color: #ffffff !important;
+    background: var(--electric-blue) !important;
+    border-color: var(--electric-blue) !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.lecture-nav-pills .nav-link.active i {
+    color: #ffffff !important;
+}
+
+.code-window {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.code-window-header {
+    background: #1e293b;
+    padding: 0.6rem 1rem;
+}
+
+.window-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.dot-red { background: #ef4444; }
+.dot-yellow { background: #f59e0b; }
+.dot-green { background: #10b981; }
+
+.command-box {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.command-box:hover {
+    border-color: var(--electric-blue);
+    background: #131c31;
+}
+
+.resource-card {
+    transition: all 0.2s ease;
+    border: 1px solid #e2e8f0;
+}
+
+.resource-card:hover {
+    transform: translateY(-2px);
+    border-color: #93c5fd;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+}
+
+.hover-elevate {
+    transition: all 0.2s ease;
+}
+
+.hover-elevate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+}
+
 .lecture-list-group .list-group-item {
     border-left: 3px solid transparent;
-    padding: 0.9rem 1.1rem;
+    padding: 0.85rem 1rem;
     transition: var(--transition);
 }
 

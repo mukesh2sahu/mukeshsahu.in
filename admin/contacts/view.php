@@ -6,9 +6,11 @@
 
 declare(strict_types=1);
 
-$pageTitle = 'View Contact Message';
-$pageHeading = 'Inquiry Details';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../../config/app.php';
+require_once __DIR__ . '/../../includes/auth-check.php';
+
+// Enforce admin privileges before any processing or redirect
+require_admin();
 
 $msgId = (int)($_GET['id'] ?? 0);
 $db = get_db();
@@ -41,6 +43,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
+
+$pageTitle = 'View Contact Message';
+$pageHeading = 'Inquiry Details';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="row g-4">

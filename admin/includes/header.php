@@ -73,10 +73,52 @@ $pageTitle = isset($pageTitle) ? e($pageTitle) . ' | Admin Console' : 'Admin Con
             border-bottom: 1px solid #e2e8f0;
             padding: 0.85rem 2rem;
         }
+        .admin-back-btn {
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border-radius: 6px;
+            padding: 0.35rem 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .admin-back-btn:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+            border-color: #94a3b8;
+            transform: translateX(-1px);
+        }
+        .admin-content .custom-card {
+            height: auto;
+        }
+        .admin-content .row .custom-card.h-100 {
+            height: 100%;
+        }
     </style>
     <script>
         window.APP_URL = "<?= APP_URL ?>";
         window.ADMIN_URL = "<?= ADMIN_URL ?>";
+        function adminGoBack() {
+            if (document.referrer && document.referrer.indexOf(window.location.host) !== -1 && document.referrer !== window.location.href) {
+                window.location.href = document.referrer;
+            } else if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                var p = window.location.pathname;
+                if (p.indexOf('/admin/dashboard.php') !== -1 || p.endsWith('/admin/')) {
+                    window.location.href = window.APP_URL + '/index.php';
+                } else {
+                    window.location.href = window.ADMIN_URL + '/dashboard.php';
+                }
+            }
+        }
     </script>
 </head>
 <body class="bg-light">
@@ -89,9 +131,13 @@ $pageTitle = isset($pageTitle) ? e($pageTitle) . ' | Admin Console' : 'Admin Con
     <div class="flex-grow-1 d-flex flex-column" style="min-width: 0;">
         <!-- Top Navbar -->
         <header class="admin-topbar d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-sm btn-outline-secondary d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#adminSidebarMenu">
+            <div class="d-flex align-items-center gap-2 gap-sm-3">
+                <button class="btn btn-sm btn-outline-secondary d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#adminSidebarMenu" title="Toggle Sidebar">
                     <i class="fa-solid fa-bars"></i>
+                </button>
+                <button type="button" onclick="adminGoBack()" class="admin-back-btn" title="Go back to previous page" id="adminGlobalBackBtn">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Back</span>
                 </button>
                 <h5 class="fw-bold mb-0 text-dark"><?= isset($pageHeading) ? e($pageHeading) : 'Administration' ?></h5>
             </div>

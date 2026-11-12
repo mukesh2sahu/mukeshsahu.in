@@ -6,9 +6,11 @@
 
 declare(strict_types=1);
 
-$pageTitle = 'Manage AI Tools';
-$pageHeading = 'AI Platforms & Tools Directory Management';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../../config/app.php';
+require_once __DIR__ . '/../../includes/auth-check.php';
+
+// Enforce admin privileges before any processing or redirect
+require_admin();
 
 $db = get_db();
 
@@ -53,6 +55,10 @@ $stmt = $db->query("
     ORDER BY t.id DESC
 ");
 $tools = $stmt->fetchAll();
+
+$pageTitle = 'Manage AI Tools';
+$pageHeading = 'AI Platforms & Tools Directory Management';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="custom-card p-3" style="height: auto;">

@@ -6,9 +6,11 @@
 
 declare(strict_types=1);
 
-$pageTitle = 'Manage Blogs';
-$pageHeading = 'Technology Articles & Tutorials Management';
-require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../../config/app.php';
+require_once __DIR__ . '/../../includes/auth-check.php';
+
+// Enforce admin privileges before any processing or redirect
+require_admin();
 
 $db = get_db();
 
@@ -38,6 +40,10 @@ $stmt = $db->query("
     ORDER BY b.id DESC
 ");
 $blogs = $stmt->fetchAll();
+
+$pageTitle = 'Manage Blogs';
+$pageHeading = 'Technology Articles & Tutorials Management';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="custom-card p-4">
