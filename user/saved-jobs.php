@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $del = $db->prepare("DELETE FROM saved_jobs WHERE user_id = :uid AND job_id = :jid");
         $del->execute([':uid' => $userId, ':jid' => $jobId]);
         set_flash('info', 'Job removed from your saved list.');
-        header('Location: ' . APP_URL . '/user/saved-jobs.php');
+        header('Location: ' . APP_URL . '/user/saved-jobs');
         exit;
     }
 }
@@ -58,7 +58,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <h3 class="fs-4 fw-bold mb-1">Saved IT Jobs</h3>
                         <p class="text-muted small mb-0">Review bookmarked job opportunities and apply directly</p>
                     </div>
-                    <a href="<?= APP_URL ?>/jobs.php" class="btn btn-outline-custom btn-sm">
+                    <a href="<?= APP_URL ?>/jobs" class="btn btn-outline-custom btn-sm">
                         <i class="fa-solid fa-magnifying-glass me-1"></i> Search More Jobs
                     </a>
                 </div>
@@ -74,7 +74,7 @@ require_once __DIR__ . '/../includes/header.php';
                                         </div>
                                         <div>
                                             <h5 class="fs-6 fw-bold mb-1">
-                                                <a href="<?= APP_URL ?>/jobs.php?id=<?= $job['id'] ?>" class="text-dark hover-primary">
+                                                <a href="<?= APP_URL ?>/jobs?id=<?= $job['id'] ?>" class="text-dark hover-primary">
                                                     <?= e($job['title']) ?>
                                                 </a>
                                             </h5>
@@ -96,13 +96,13 @@ require_once __DIR__ . '/../includes/header.php';
                                     </div>
 
                                     <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                        <a href="<?= APP_URL ?>/jobs.php?id=<?= $job['id'] ?>" class="btn btn-sm btn-outline-custom">
+                                        <a href="<?= APP_URL ?>/jobs?id=<?= $job['id'] ?>" class="btn btn-sm btn-outline-custom">
                                             Details
                                         </a>
                                         <a href="<?= e($job['application_link']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary-custom">
                                             Apply <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
                                         </a>
-                                        <form method="POST" action="<?= APP_URL ?>/user/saved-jobs.php" class="d-inline" onsubmit="return confirm('Remove this job from your bookmarks?');">
+                                        <form method="POST" action="<?= APP_URL ?>/user/saved-jobs" class="d-inline" onsubmit="return confirm('Remove this job from your bookmarks?');">
                                             <?= csrf_field(); ?>
                                             <input type="hidden" name="action" value="remove">
                                             <input type="hidden" name="job_id" value="<?= $job['id'] ?>">
@@ -128,7 +128,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <p class="text-muted small mb-4" style="max-width: 450px; margin: 0 auto;">
                             Save openings that interest you to apply later and track their deadlines.
                         </p>
-                        <a href="<?= APP_URL ?>/jobs.php" class="btn btn-primary-custom">
+                        <a href="<?= APP_URL ?>/jobs" class="btn btn-primary-custom">
                             <i class="fa-solid fa-briefcase me-2"></i> Browse Active IT Jobs
                         </a>
                     </div>

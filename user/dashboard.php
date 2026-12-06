@@ -84,7 +84,7 @@ require_once __DIR__ . '/../includes/header.php';
                         </p>
                     </div>
                     <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                        <a href="<?= APP_URL ?>/courses.php" class="btn btn-outline-light btn-sm me-2">
+                        <a href="<?= APP_URL ?>/courses" class="btn btn-outline-light btn-sm me-2">
                             <i class="fa-solid fa-graduation-cap"></i> Browse Courses
                         </a>
                     </div>
@@ -94,7 +94,7 @@ require_once __DIR__ . '/../includes/header.php';
             <!-- Analytical Cards -->
             <div class="row g-3 mb-4">
                 <div class="col-sm-6 col-md-3">
-                    <a href="<?= APP_URL ?>/user/my-courses.php" class="text-decoration-none">
+                    <a href="<?= APP_URL ?>/user/my-courses" class="text-decoration-none">
                         <div class="stat-card" role="button">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <div class="stat-icon-wrapper bg-primary-subtle text-primary">
@@ -154,7 +154,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <h4 class="fs-5 fw-bold mb-0 text-dark">
                         <i class="fa-solid fa-play text-primary me-2"></i> Continue Learning
                     </h4>
-                    <a href="<?= APP_URL ?>/user/my-courses.php" class="small fw-semibold text-primary">View All Courses</a>
+                    <a href="<?= APP_URL ?>/user/my-courses" class="small fw-semibold text-primary">View All Courses</a>
                 </div>
 
                 <?php if (!empty($enrolledCourses)): ?>
@@ -177,7 +177,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     </div>
                                     <div class="d-flex justify-content-between align-items-center">
                                         <span class="small text-muted"><i class="fa-regular fa-clock me-1"></i> <?= e($course['duration']) ?></span>
-                                        <a href="<?= APP_URL ?>/watch.php?course_id=<?= $course['course_id'] ?><?= $targetLectureId ? '&lecture_id=' . $targetLectureId : '' ?>" class="btn btn-sm btn-primary-custom py-1 px-3">
+                                        <a href="<?= APP_URL ?>/watch?course_id=<?= $course['course_id'] ?><?= $targetLectureId ? '&lecture_id=' . $targetLectureId : '' ?>" class="btn btn-sm btn-primary-custom py-1 px-3">
                                             <?= $perc > 0 ? 'Resume' : 'Start' ?> <i class="fa-solid fa-arrow-right ms-1"></i>
                                         </a>
                                     </div>
@@ -189,7 +189,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <div class="text-center py-4">
                         <i class="fa-solid fa-graduation-cap fs-1 text-muted opacity-50 mb-2"></i>
                         <p class="text-muted small mb-3">You haven't enrolled in any courses yet.</p>
-                        <a href="<?= APP_URL ?>/courses.php" class="btn btn-sm btn-primary-custom">
+                        <a href="<?= APP_URL ?>/courses" class="btn btn-sm btn-primary-custom">
                             <i class="fa-solid fa-compass me-1"></i> Explore Free Courses
                         </a>
                     </div>
@@ -205,7 +205,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <h5 class="fs-6 fw-bold mb-0 text-dark">
                                 <i class="fa-solid fa-bookmark text-primary me-2"></i> Saved IT Jobs
                             </h5>
-                            <a href="<?= APP_URL ?>/user/saved-jobs.php" class="small fw-semibold text-primary">All (<?= $savedJobsCount ?>)</a>
+                            <a href="<?= APP_URL ?>/user/saved-jobs" class="small fw-semibold text-primary">All (<?= $savedJobsCount ?>)</a>
                         </div>
 
                         <?php if (!empty($savedJobs)): ?>
@@ -214,7 +214,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     <div class="p-3 bg-light rounded-3 border">
                                         <div class="d-flex justify-content-between align-items-start mb-1">
                                             <h6 class="fw-bold mb-0 fs-6">
-                                                <a href="<?= APP_URL ?>/jobs.php?id=<?= $job['id'] ?>" class="text-dark hover-primary">
+                                                <a href="<?= APP_URL ?>/jobs?id=<?= $job['id'] ?>" class="text-dark hover-primary">
                                                     <?= e($job['title']) ?>
                                                 </a>
                                             </h6>
@@ -223,7 +223,7 @@ require_once __DIR__ . '/../includes/header.php';
                                         <div class="small text-muted mb-2"><?= e($job['company_name']) ?> &bull; <?= e($job['location']) ?></div>
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span class="small fw-semibold text-success"><i class="fa-solid fa-indian-rupee-sign me-1"></i><?= e(format_salary($job['salary_range'])) ?></span>
-                                            <a href="<?= APP_URL ?>/jobs.php?id=<?= $job['id'] ?>" class="btn btn-sm btn-outline-custom py-0 px-2 small">
+                                            <a href="<?= APP_URL ?>/jobs?id=<?= $job['id'] ?>" class="btn btn-sm btn-outline-custom py-0 px-2 small">
                                                 Details
                                             </a>
                                         </div>
@@ -232,7 +232,7 @@ require_once __DIR__ . '/../includes/header.php';
                             </div>
                         <?php else: ?>
                             <p class="text-muted small my-3">No saved jobs. Bookmark jobs from the IT Jobs portal for easy access.</p>
-                            <a href="<?= APP_URL ?>/jobs.php" class="btn btn-sm btn-outline-custom">Browse IT Jobs</a>
+                            <a href="<?= APP_URL ?>/jobs" class="btn btn-sm btn-outline-custom">Browse IT Jobs</a>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -244,7 +244,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <h5 class="fs-6 fw-bold mb-0 text-dark">
                                 <i class="fa-solid fa-heart text-danger me-2"></i> Favorite AI Tools
                             </h5>
-                            <a href="<?= APP_URL ?>/user/saved-tools.php" class="small fw-semibold text-primary">All (<?= $savedToolsCount ?>)</a>
+                            <a href="<?= APP_URL ?>/user/saved-tools" class="small fw-semibold text-primary">All (<?= $savedToolsCount ?>)</a>
                         </div>
 
                         <?php if (!empty($savedTools)): ?>
@@ -253,7 +253,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     <div class="p-3 bg-light rounded-3 border">
                                         <div class="d-flex justify-content-between align-items-start mb-1">
                                             <h6 class="fw-bold mb-0 fs-6">
-                                                <a href="<?= APP_URL ?>/ai-tools.php?id=<?= $tool['id'] ?>" class="text-dark hover-primary">
+                                                <a href="<?= APP_URL ?>/ai-tools?id=<?= $tool['id'] ?>" class="text-dark hover-primary">
                                                     <?= e($tool['name']) ?>
                                                 </a>
                                             </h6>
@@ -273,7 +273,7 @@ require_once __DIR__ . '/../includes/header.php';
                             </div>
                         <?php else: ?>
                             <p class="text-muted small my-3">No favorite AI tools yet. Bookmark tools you use regularly.</p>
-                            <a href="<?= APP_URL ?>/ai-tools.php" class="btn btn-sm btn-outline-custom">Discover AI Tools</a>
+                            <a href="<?= APP_URL ?>/ai-tools" class="btn btn-sm btn-outline-custom">Discover AI Tools</a>
                         <?php endif; ?>
                     </div>
                 </div>

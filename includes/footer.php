@@ -9,9 +9,9 @@ declare(strict_types=1);
 $siteEmail = get_setting('site_email', 'contact@mukeshsahu.in');
 $sitePhone = get_setting('site_phone', '+91 98765 43210');
 $siteAddress = get_setting('site_address', 'Bengaluru, Karnataka, India');
-$linkedin = get_setting('social_linkedin', 'https://linkedin.com');
-$github = get_setting('social_github', 'https://github.com');
-$youtube = get_setting('social_youtube', 'https://youtube.com');
+$linkedin = get_setting('social_linkedin', 'https://www.linkedin.com/in/mukesh-sahu-48309a163/');
+$github = get_setting('social_github', 'https://github.com/mukesh2sahu');
+$youtube = get_setting('social_youtube', 'https://www.youtube.com/@engineermukeshsahu');
 $twitter = get_setting('social_twitter', 'https://twitter.com');
 ?>
 </main>
@@ -21,7 +21,7 @@ $twitter = get_setting('social_twitter', 'https://twitter.com');
         <div class="row g-4 mb-5">
             <!-- Col 1: Brand & Bio -->
             <div class="col-lg-4 col-md-6">
-                <a class="navbar-brand navbar-brand-logo mb-3 d-inline-flex" href="<?= APP_URL ?>/index.php">
+                <a class="navbar-brand navbar-brand-logo mb-3 d-inline-flex" href="<?= APP_URL ?>/index">
                     <span class="brand-badge">MS</span>
                     <span class="brand-name text-white"><?= e(get_setting('site_name', 'MukeshSahu')) ?></span>
                 </a>
@@ -48,13 +48,14 @@ $twitter = get_setting('social_twitter', 'https://twitter.com');
             <div class="col-lg-2 col-md-6 col-6">
                 <h5>Platform</h5>
                 <ul class="list-unstyled">
-                    <li><a href="<?= APP_URL ?>/index.php" class="footer-link">Home</a></li>
-                    <li><a href="<?= APP_URL ?>/about.php" class="footer-link">About Me</a></li>
-                    <li><a href="<?= APP_URL ?>/jobs.php" class="footer-link">IT Jobs</a></li>
-                    <li><a href="<?= APP_URL ?>/courses.php" class="footer-link">Courses</a></li>
-                    <li><a href="<?= APP_URL ?>/ai-tools.php" class="footer-link">AI Tools</a></li>
-                    <li><a href="<?= APP_URL ?>/blogs.php" class="footer-link">Tech Blogs</a></li>
-                    <li><a href="<?= APP_URL ?>/contact.php" class="footer-link">Contact</a></li>
+                    <li><a href="<?= APP_URL ?>/index" class="footer-link">Home</a></li>
+                    <li><a href="<?= APP_URL ?>/about" class="footer-link">About Me</a></li>
+                    <li><a href="<?= APP_URL ?>/jobs" class="footer-link">IT Jobs</a></li>
+                    <li><a href="<?= APP_URL ?>/courses" class="footer-link">Courses</a></li>
+                    <li><a href="<?= APP_URL ?>/playlists" class="footer-link">YouTube Playlists</a></li>
+                    <li><a href="<?= APP_URL ?>/ai-tools" class="footer-link">AI Tools</a></li>
+                    <li><a href="<?= APP_URL ?>/blogs" class="footer-link">Tech Blogs</a></li>
+                    <li><a href="<?= APP_URL ?>/contact" class="footer-link">Contact</a></li>
                 </ul>
             </div>
 
@@ -62,12 +63,12 @@ $twitter = get_setting('social_twitter', 'https://twitter.com');
             <div class="col-lg-3 col-md-6 col-6">
                 <h5>Featured Tracks</h5>
                 <ul class="list-unstyled">
-                    <li><a href="<?= APP_URL ?>/courses.php" class="footer-link">Core PHP & MySQL</a></li>
-                    <li><a href="<?= APP_URL ?>/courses.php" class="footer-link">Python & AI Engineering</a></li>
-                    <li><a href="<?= APP_URL ?>/courses.php" class="footer-link">Modern React.js & Redux</a></li>
-                    <li><a href="<?= APP_URL ?>/courses.php" class="footer-link">LangChain & LangGraph</a></li>
-                    <li><a href="<?= APP_URL ?>/ai-tools.php" class="footer-link">AI Coding Assistants</a></li>
-                    <li><a href="<?= APP_URL ?>/jobs.php" class="footer-link">Remote Developer Jobs</a></li>
+                    <li><a href="<?= APP_URL ?>/courses" class="footer-link">Core PHP & MySQL</a></li>
+                    <li><a href="<?= APP_URL ?>/courses" class="footer-link">Python & AI Engineering</a></li>
+                    <li><a href="<?= APP_URL ?>/courses" class="footer-link">Modern React.js & Redux</a></li>
+                    <li><a href="<?= APP_URL ?>/courses" class="footer-link">LangChain & LangGraph</a></li>
+                    <li><a href="<?= APP_URL ?>/ai-tools" class="footer-link">AI Coding Assistants</a></li>
+                    <li><a href="<?= APP_URL ?>/jobs" class="footer-link">Remote Developer Jobs</a></li>
                 </ul>
             </div>
 
@@ -100,11 +101,11 @@ $twitter = get_setting('social_twitter', 'https://twitter.com');
                 &copy; <?= date('Y') ?> <strong><?= e(get_setting('site_name', 'MukeshSahu')) ?></strong>. All rights reserved. Designed for technology professionals.
             </div>
             <div class="d-flex align-items-center gap-3 small">
-                <a href="<?= APP_URL ?>/about.php" class="text-secondary">About</a>
+                <a href="<?= APP_URL ?>/about" class="text-secondary">About</a>
                 <span>&bull;</span>
-                <a href="<?= APP_URL ?>/contact.php" class="text-secondary">Support</a>
+                <a href="<?= APP_URL ?>/contact" class="text-secondary">Support</a>
                 <span>&bull;</span>
-                <a href="<?= APP_URL ?>/admin/dashboard.php" class="text-secondary">Admin Portal</a>
+                <a href="<?= APP_URL ?>/admin/dashboard" class="text-secondary">Admin Portal</a>
             </div>
         </div>
     </div>

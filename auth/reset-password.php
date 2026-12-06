@@ -17,7 +17,7 @@ $token = trim($_GET['token'] ?? ($_POST['token'] ?? ''));
 
 if (empty($token)) {
     set_flash('danger', 'Password reset token is missing.');
-    header('Location: ' . APP_URL . '/auth/forgot-password.php');
+    header('Location: ' . APP_URL . '/auth/forgot-password');
     exit;
 }
 
@@ -28,7 +28,7 @@ $resetRecord = $stmt->fetch();
 
 if (!$resetRecord || strtotime($resetRecord['expires_at']) < time()) {
     set_flash('danger', 'This password reset link is invalid or has expired. Please request a new one.');
-    header('Location: ' . APP_URL . '/auth/forgot-password.php');
+    header('Location: ' . APP_URL . '/auth/forgot-password');
     exit;
 }
 
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $del->execute([':email' => $email]);
 
         set_flash('success', 'Your password has been successfully updated! You can now log in with your new password.');
-        header('Location: ' . APP_URL . '/auth/login.php');
+        header('Location: ' . APP_URL . '/auth/login');
         exit;
     }
 }
@@ -94,7 +94,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                 <?php endif; ?>
 
-                <form method="POST" action="<?= APP_URL ?>/auth/reset-password.php" novalidate>
+                <form method="POST" action="<?= APP_URL ?>/auth/reset-password" novalidate>
                     <?= csrf_field(); ?>
                     <input type="hidden" name="token" value="<?= e($token) ?>">
 

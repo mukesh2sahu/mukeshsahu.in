@@ -22,6 +22,8 @@ $totalBlogs = (int)$db->query("SELECT COUNT(*) FROM blogs")->fetchColumn();
 $totalEnrollments = (int)$db->query("SELECT COUNT(*) FROM course_enrollments")->fetchColumn();
 $totalInquiries = (int)$db->query("SELECT COUNT(*) FROM contact_messages")->fetchColumn();
 $unreadInquiries = (int)$db->query("SELECT COUNT(*) FROM contact_messages WHERE is_read = 0")->fetchColumn();
+$ytApprovedCount = (int)$db->query("SELECT COUNT(*) FROM youtube_videos WHERE approval_status = 'approved'")->fetchColumn();
+$ytPendingCount = (int)$db->query("SELECT COUNT(*) FROM youtube_videos WHERE approval_status = 'pending'")->fetchColumn();
 
 // 2. Job Categories Distribution for Chart.js
 $jobCatsStmt = $db->query("
@@ -81,7 +83,7 @@ $recentInquiries = $inquiriesStmt->fetchAll();
             </div>
             <h3 class="fs-2 fw-bold text-dark mb-1"><?= $totalUsers ?></h3>
             <div class="small text-muted">
-                <a href="<?= ADMIN_URL ?>/users/index.php" class="text-primary fw-semibold">Manage Users &rarr;</a>
+                <a href="<?= ADMIN_URL ?>/users/index" class="text-primary fw-semibold">Manage Users &rarr;</a>
             </div>
         </div>
     </div>
@@ -96,7 +98,7 @@ $recentInquiries = $inquiriesStmt->fetchAll();
             </div>
             <h3 class="fs-2 fw-bold text-dark mb-1"><?= $totalJobs ?></h3>
             <div class="small text-muted">
-                <a href="<?= ADMIN_URL ?>/jobs/index.php" class="text-success fw-semibold">View Job Listings &rarr;</a>
+                <a href="<?= ADMIN_URL ?>/jobs/index" class="text-success fw-semibold">View Job Listings &rarr;</a>
             </div>
         </div>
     </div>
@@ -112,7 +114,7 @@ $recentInquiries = $inquiriesStmt->fetchAll();
             <h3 class="fs-2 fw-bold text-dark mb-1"><?= $totalCourses ?></h3>
             <div class="small text-muted">
                 <span><?= $totalLectures ?> Total Lectures &bull; </span>
-                <a href="<?= ADMIN_URL ?>/courses/index.php" class="fw-semibold">Manage &rarr;</a>
+                <a href="<?= ADMIN_URL ?>/courses/index" class="fw-semibold">Manage &rarr;</a>
             </div>
         </div>
     </div>
@@ -127,7 +129,7 @@ $recentInquiries = $inquiriesStmt->fetchAll();
             </div>
             <h3 class="fs-2 fw-bold text-dark mb-1"><?= $totalAiTools ?></h3>
             <div class="small text-muted">
-                <a href="<?= ADMIN_URL ?>/ai-tools/index.php" class="text-info fw-semibold">Manage Directory &rarr;</a>
+                <a href="<?= ADMIN_URL ?>/ai-tools/index" class="text-info fw-semibold">Manage Directory &rarr;</a>
             </div>
         </div>
     </div>
@@ -145,13 +147,13 @@ $recentInquiries = $inquiriesStmt->fetchAll();
             </div>
             <h3 class="fs-2 fw-bold text-dark mb-1"><?= $totalBlogs ?></h3>
             <div class="small text-muted">
-                <a href="<?= ADMIN_URL ?>/blogs/index.php" class="text-warning fw-semibold">Write / Edit Blogs &rarr;</a>
+                <a href="<?= ADMIN_URL ?>/blogs/index" class="text-warning fw-semibold">Write / Edit Blogs &rarr;</a>
             </div>
         </div>
     </div>
 
     <div class="col-sm-6 col-xl-3">
-        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='<?= ADMIN_URL ?>/courses/enrollments.php'">
+        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='<?= ADMIN_URL ?>/courses/enrollments'">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="text-muted small fw-semibold text-uppercase">Enrollments</span>
                 <div class="stat-icon-wrapper bg-primary-subtle text-primary">
@@ -160,7 +162,7 @@ $recentInquiries = $inquiriesStmt->fetchAll();
             </div>
             <h3 class="fs-2 fw-bold text-dark mb-1"><?= $totalEnrollments ?></h3>
             <div class="small text-muted">
-                <a href="<?= ADMIN_URL ?>/courses/enrollments.php" class="text-primary fw-semibold text-decoration-none">View Enrollments &rarr;</a>
+                <a href="<?= ADMIN_URL ?>/courses/enrollments" class="text-primary fw-semibold text-decoration-none">View Enrollments &rarr;</a>
             </div>
         </div>
     </div>
@@ -176,21 +178,24 @@ $recentInquiries = $inquiriesStmt->fetchAll();
             <h3 class="fs-2 fw-bold text-dark mb-1"><?= $totalInquiries ?></h3>
             <div class="small text-muted">
                 <span class="badge bg-danger"><?= $unreadInquiries ?> Unread</span>
-                <a href="<?= ADMIN_URL ?>/contacts/index.php" class="ms-1 fw-semibold text-danger">Inbox &rarr;</a>
+                <a href="<?= ADMIN_URL ?>/contacts/index" class="ms-1 fw-semibold text-danger">Inbox &rarr;</a>
             </div>
         </div>
     </div>
 
     <div class="col-sm-6 col-xl-3">
-        <div class="stat-card">
+        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='<?= ADMIN_URL ?>/youtube/index'">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-muted small fw-semibold text-uppercase">System</span>
-                <div class="stat-icon-wrapper bg-dark-subtle text-dark">
-                    <i class="fa-solid fa-shield-halved"></i>
+                <span class="text-muted small fw-semibold text-uppercase">YouTube Videos</span>
+                <div class="stat-icon-wrapper bg-danger-subtle text-danger">
+                    <i class="fa-brands fa-youtube"></i>
                 </div>
             </div>
-            <h3 class="fs-5 fw-bold text-dark mb-1">PHP <?= PHP_VERSION ?></h3>
-            <div class="small text-muted">MySQL 8.0 / MariaDB Active</div>
+            <h3 class="fs-2 fw-bold text-dark mb-1"><?= $ytApprovedCount ?> <span class="fs-6 fw-normal text-muted">Live</span></h3>
+            <div class="small text-muted">
+                <span class="badge bg-warning text-dark"><?= $ytPendingCount ?> Pending</span>
+                <a href="<?= ADMIN_URL ?>/youtube/index" class="ms-1 fw-semibold text-danger text-decoration-none">Approve &rarr;</a>
+            </div>
         </div>
     </div>
 </div>
@@ -231,7 +236,7 @@ $recentInquiries = $inquiriesStmt->fetchAll();
         <div class="custom-card p-4 h-100">
             <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
                 <h5 class="fs-6 fw-bold text-dark mb-0">Recent Contact Inquiries</h5>
-                <a href="<?= ADMIN_URL ?>/contacts/index.php" class="small fw-semibold text-primary">View All</a>
+                <a href="<?= ADMIN_URL ?>/contacts/index" class="small fw-semibold text-primary">View All</a>
             </div>
 
             <?php if (!empty($recentInquiries)): ?>

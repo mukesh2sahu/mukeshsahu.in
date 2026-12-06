@@ -44,5 +44,5 @@ session_destroy();
 session_start();
 set_flash('info', 'You have been successfully signed out.');
 
-header('Location: ' . APP_URL . '/auth/login.php');
+header('Location: ' . APP_URL . '/auth/login');
 exit;

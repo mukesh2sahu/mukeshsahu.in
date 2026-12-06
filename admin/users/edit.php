@@ -24,7 +24,7 @@ $user = $stmt->fetch();
 
 if (!$user) {
     set_flash('danger', 'User account not found.');
-    header('Location: ' . ADMIN_URL . '/users/index.php');
+    header('Location: ' . ADMIN_URL . '/users/index');
     exit;
 }
 
@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($errors)) {
             log_activity('Edit User', 'users', "Updated details for user #$userId (" . $user['email'] . ")");
             set_flash('success', "User account for $name updated successfully.");
-            header('Location: ' . ADMIN_URL . '/users/index.php');
+            header('Location: ' . ADMIN_URL . '/users/index');
             exit;
         }
     }
@@ -98,7 +98,7 @@ require_once __DIR__ . '/../includes/header.php';
             <h4 class="fs-5 fw-bold text-dark mb-0">Edit Account: <?= e($user['name']) ?></h4>
             <span class="text-muted small">Email: <code><?= e($user['email']) ?></code></span>
         </div>
-        <a href="<?= ADMIN_URL ?>/users/index.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= ADMIN_URL ?>/users/index" class="btn btn-outline-secondary btn-sm">
             &larr; Back to Users
         </a>
     </div>
@@ -115,7 +115,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= ADMIN_URL ?>/users/edit.php?id=<?= $user['id'] ?>" novalidate>
+    <form method="POST" action="<?= ADMIN_URL ?>/users/edit?id=<?= $user['id'] ?>" novalidate>
         <?= csrf_field(); ?>
 
         <div class="row g-3 mb-3">

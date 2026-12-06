@@ -30,7 +30,7 @@ $course = $courseStmt->fetch();
 
 if (!$course) {
     set_flash('danger', 'Course not found.');
-    header('Location: ' . ADMIN_URL . '/courses/index.php');
+    header('Location: ' . ADMIN_URL . '/courses/index');
     exit;
 }
 
@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
                 log_activity('Add Course Module', 'courses', "Added module '$modTitle' to course #$courseId");
                 set_flash('success', "Module \"$modTitle\" created successfully.");
-                header('Location: ' . ADMIN_URL . '/courses/modules.php?course_id=' . $courseId);
+                header('Location: ' . ADMIN_URL . '/courses/modules?course_id=' . $courseId);
                 exit;
             }
         }
@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
                 log_activity('Edit Course Module', 'courses', "Updated module #$moduleId in course #$courseId");
                 set_flash('success', "Module \"$modTitle\" updated successfully.");
-                header('Location: ' . ADMIN_URL . '/courses/modules.php?course_id=' . $courseId);
+                header('Location: ' . ADMIN_URL . '/courses/modules?course_id=' . $courseId);
                 exit;
             }
         }
@@ -111,6 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $duration = max(1, (int)($_POST['duration_minutes'] ?? 10));
             $orderIdx = max(1, (int)($_POST['order_index'] ?? 1));
             $isFree = isset($_POST['is_free_preview']) ? 1 : 0;
+            $approvalStatus = in_array($_POST['approval_status'] ?? '', ['approved', 'pending', 'rejected'], true) ? $_POST['approval_status'] : 'pending';
             $lecDesc = trim((string)($_POST['lecture_description'] ?? ''));
 
             $cleanVideoId = extract_youtube_id($videoInput);
@@ -127,8 +128,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (empty($errors)) {
                 $insLec = $db->prepare("
-                    INSERT INTO course_lectures (course_id, module_id, title, description, youtube_video_id, duration_minutes, order_index, is_free_preview, created_at)
-                    VALUES (:cid, :mid, :title, :desc, :vid, :duration, :idx, :free, NOW())
+                    INSERT INTO course_lectures (course_id, module_id, title, description, youtube_video_id, duration_minutes, order_index, is_free_preview, approval_status, created_at)
+                    VALUES (:cid, :mid, :title, :desc, :vid, :duration, :idx, :free, :status, NOW())
                 ");
                 $insLec->execute([
                     ':cid'      => $courseId,
@@ -138,7 +139,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':vid'      => $cleanVideoId,
                     ':duration' => $duration,
                     ':idx'      => $orderIdx,
-                    ':free'     => $isFree
+                    ':free'     => $isFree,
+                    ':status'   => $approvalStatus
                 ]);
 
                 // Synchronize total_lectures count
@@ -151,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 log_activity('Add Lecture', 'courses', "Added lecture '$lecTitle' (YouTube: $cleanVideoId) to course #$courseId");
                 set_flash('success', "Lecture \"$lecTitle\" added successfully.");
-                header('Location: ' . ADMIN_URL . '/courses/modules.php?course_id=' . $courseId);
+                header('Location: ' . ADMIN_URL . '/courses/modules?course_id=' . $courseId);
                 exit;
             }
         }
@@ -165,6 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $duration = max(1, (int)($_POST['duration_minutes'] ?? 10));
             $orderIdx = max(1, (int)($_POST['order_index'] ?? 1));
             $isFree = isset($_POST['is_free_preview']) ? 1 : 0;
+            $approvalStatus = in_array($_POST['approval_status'] ?? '', ['approved', 'pending', 'rejected'], true) ? $_POST['approval_status'] : 'pending';
             $lecDesc = trim((string)($_POST['lecture_description'] ?? ''));
 
             $cleanVideoId = extract_youtube_id($videoInput);
@@ -192,6 +195,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         duration_minutes = :duration, 
                         order_index = :idx, 
                         is_free_preview = :free,
+                        approval_status = :status,
                         updated_at = NOW()
                     WHERE id = :id AND course_id = :cid
                 ");
@@ -203,6 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':duration' => $duration,
                     ':idx'      => $orderIdx,
                     ':free'     => $isFree,
+                    ':status'   => $approvalStatus,
                     ':id'       => $lecId,
                     ':cid'      => $courseId
                 ]);
@@ -217,9 +222,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 log_activity('Edit Lecture', 'courses', "Updated lecture #$lecId '$lecTitle' in course #$courseId");
                 set_flash('success', "Lecture \"$lecTitle\" updated successfully.");
-                header('Location: ' . ADMIN_URL . '/courses/modules.php?course_id=' . $courseId);
+                header('Location: ' . ADMIN_URL . '/courses/modules?course_id=' . $courseId);
                 exit;
             }
+        }
+
+        // 4b. Toggle Lecture Approval Status
+        if ($action === 'set_lecture_approval') {
+            $lecId = (int)($_POST['lecture_id'] ?? 0);
+            $newStatus = $_POST['approval_status'] ?? 'pending';
+            if ($lecId > 0 && in_array($newStatus, ['approved', 'pending', 'rejected'], true)) {
+                $updApp = $db->prepare("UPDATE course_lectures SET approval_status = :st, updated_at = NOW() WHERE id = :id AND course_id = :cid");
+                $updApp->execute([':st' => $newStatus, ':id' => $lecId, ':cid' => $courseId]);
+                log_activity('Lecture Approval', 'courses', "Set lecture #$lecId status to $newStatus in course #$courseId");
+                set_flash('success', "Lecture approval updated to " . ucfirst($newStatus) . ".");
+            }
+            header('Location: ' . ADMIN_URL . '/courses/modules?course_id=' . $courseId);
+            exit;
         }
 
         // 5. Reorder Lecture (Quick Move Up / Down)
@@ -267,7 +286,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
             }
-            header('Location: ' . ADMIN_URL . '/courses/modules.php?course_id=' . $courseId);
+            header('Location: ' . ADMIN_URL . '/courses/modules?course_id=' . $courseId);
             exit;
         }
     }
@@ -292,7 +311,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete_lecture') {
     } else {
         set_flash('danger', 'Invalid security token or lecture ID.');
     }
-    header('Location: ' . ADMIN_URL . '/courses/modules.php?course_id=' . $courseId);
+    header('Location: ' . ADMIN_URL . '/courses/modules?course_id=' . $courseId);
     exit;
 }
 
@@ -311,7 +330,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete_module') {
     } else {
         set_flash('danger', 'Invalid security token or module ID.');
     }
-    header('Location: ' . ADMIN_URL . '/courses/modules.php?course_id=' . $courseId);
+    header('Location: ' . ADMIN_URL . '/courses/modules?course_id=' . $courseId);
     exit;
 }
 
@@ -386,26 +405,26 @@ require_once __DIR__ . '/../includes/header.php';
                     <span>&bull;</span>
                     <span><i class="fa-solid fa-unlock text-success me-1"></i><strong><?= $totalFreePreviews ?></strong> Free Preview</span>
                     <span>&bull;</span>
-                    <span><i class="fa-solid fa-user-graduate text-warning me-1"></i><a href="<?= ADMIN_URL ?>/courses/enrollments.php?course_id=<?= $course['id'] ?>" class="text-decoration-none text-muted" title="View Enrolled Students"><strong><?= $enrollCount ?></strong> Students Enrolled</a></span>
+                    <span><i class="fa-solid fa-user-graduate text-warning me-1"></i><a href="<?= ADMIN_URL ?>/courses/enrollments?course_id=<?= $course['id'] ?>" class="text-decoration-none text-muted" title="View Enrolled Students"><strong><?= $enrollCount ?></strong> Students Enrolled</a></span>
                 </div>
             </div>
         </div>
 
         <!-- Quick Actions -->
         <div class="d-flex align-items-center gap-1 flex-shrink-0">
-            <a href="<?= ADMIN_URL ?>/courses/enrollments.php?course_id=<?= $course['id'] ?>" class="btn btn-outline-warning btn-sm py-1 px-2" style="font-size: 0.78rem;" title="View Course Enrollments">
+            <a href="<?= ADMIN_URL ?>/courses/enrollments?course_id=<?= $course['id'] ?>" class="btn btn-outline-warning btn-sm py-1 px-2" style="font-size: 0.78rem;" title="View Course Enrollments">
                 <i class="fa-solid fa-user-graduate me-1"></i> Enrollments (<?= $enrollCount ?>)
             </a>
-            <a href="<?= APP_URL ?>/course-detail.php?id=<?= $course['id'] ?>" target="_blank" class="btn btn-outline-info btn-sm py-1 px-2" style="font-size: 0.78rem;" title="Public Course Page">
+            <a href="<?= APP_URL ?>/course-detail?id=<?= $course['id'] ?>" target="_blank" class="btn btn-outline-info btn-sm py-1 px-2" style="font-size: 0.78rem;" title="Public Course Page">
                 <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Public
             </a>
-            <a href="<?= APP_URL ?>/watch.php?course_id=<?= $course['id'] ?>" target="_blank" class="btn btn-outline-success btn-sm py-1 px-2" style="font-size: 0.78rem;" title="Test Student Watch Player">
+            <a href="<?= APP_URL ?>/watch?course_id=<?= $course['id'] ?>" target="_blank" class="btn btn-outline-success btn-sm py-1 px-2" style="font-size: 0.78rem;" title="Test Student Watch Player">
                 <i class="fa-solid fa-play me-1"></i> Watch
             </a>
-            <a href="<?= ADMIN_URL ?>/courses/edit.php?id=<?= $course['id'] ?>" class="btn btn-outline-primary btn-sm py-1 px-2" style="font-size: 0.78rem;" title="Edit Course Details">
+            <a href="<?= ADMIN_URL ?>/courses/edit?id=<?= $course['id'] ?>" class="btn btn-outline-primary btn-sm py-1 px-2" style="font-size: 0.78rem;" title="Edit Course Details">
                 <i class="fa-solid fa-pen-to-square me-1"></i> Edit Info
             </a>
-            <a href="<?= ADMIN_URL ?>/courses/index.php" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size: 0.78rem;" title="Back to All Courses">
+            <a href="<?= ADMIN_URL ?>/courses/index" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size: 0.78rem;" title="Back to All Courses">
                 <i class="fa-solid fa-arrow-left me-1"></i> Back
             </a>
         </div>
@@ -494,7 +513,7 @@ require_once __DIR__ . '/../includes/header.php';
                                             style="font-size: 0.72rem;" title="Edit Module">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
-                                    <a href="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $courseId ?>&action=delete_module&module_id=<?= $mod['id'] ?>&token=<?= csrf_token() ?>" 
+                                    <a href="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $courseId ?>&action=delete_module&module_id=<?= $mod['id'] ?>&token=<?= csrf_token() ?>" 
                                        class="btn btn-sm btn-outline-danger py-0 px-2" 
                                        onclick="return confirm('Delete module \'<?= e(addslashes($mod['title'])) ?>\' and its <?= count($modLecs) ?> video lectures?');" 
                                        style="font-size: 0.72rem;" title="Delete Module">
@@ -544,8 +563,15 @@ require_once __DIR__ . '/../includes/header.php';
                                                                 <div class="d-flex align-items-center gap-1 flex-wrap text-truncate">
                                                                     <span class="badge bg-secondary-subtle text-secondary py-0 px-1" style="font-size: 0.65rem;">#<?= (int)$lec['order_index'] ?></span>
                                                                     <span class="fw-semibold text-dark small text-truncate lecture-title-text" title="<?= e($lec['title']) ?>"><?= e($lec['title']) ?></span>
+                                                                    <?php 
+                                                                        $lecAppStatus = $lec['approval_status'] ?? 'pending';
+                                                                        $appBadgeClass = $lecAppStatus === 'approved' ? 'bg-success-subtle text-success border-success-subtle' : ($lecAppStatus === 'rejected' ? 'bg-danger-subtle text-danger border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle');
+                                                                    ?>
+                                                                    <span class="badge border py-0 px-1 <?= $appBadgeClass ?>" style="font-size: 0.62rem;">
+                                                                        <?= ucfirst($lecAppStatus) ?>
+                                                                    </span>
                                                                     <?php if (!empty($lec['is_free_preview'])): ?>
-                                                                        <span class="badge bg-success-subtle text-success border border-success-subtle py-0 px-1" style="font-size: 0.62rem;">Free Preview</span>
+                                                                        <span class="badge bg-info-subtle text-info border border-info-subtle py-0 px-1" style="font-size: 0.62rem;">Free Preview</span>
                                                                     <?php endif; ?>
                                                                 </div>
 
@@ -568,6 +594,17 @@ require_once __DIR__ . '/../includes/header.php';
 
                                                         <!-- Action Buttons -->
                                                         <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                                            <!-- Quick Approve / Unapprove -->
+                                                            <form method="POST" action="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $courseId ?>" class="d-inline">
+                                                                <?= csrf_field(); ?>
+                                                                <input type="hidden" name="action" value="set_lecture_approval">
+                                                                <input type="hidden" name="lecture_id" value="<?= $lec['id'] ?>">
+                                                                <input type="hidden" name="approval_status" value="<?= ($lec['approval_status'] ?? 'pending') === 'approved' ? 'pending' : 'approved' ?>">
+                                                                <button type="submit" class="btn btn-sm <?= ($lec['approval_status'] ?? 'pending') === 'approved' ? 'btn-success' : 'btn-outline-success' ?> py-0 px-2" style="font-size: 0.72rem;" title="<?= ($lec['approval_status'] ?? 'pending') === 'approved' ? 'Approved (Click to set Pending)' : 'Approve Video for Frontend' ?>">
+                                                                    <i class="fa-solid fa-check"></i>
+                                                                </button>
+                                                            </form>
+
                                                             <!-- Play Preview -->
                                                             <button type="button" class="btn btn-sm btn-outline-info py-0 px-2 btn-preview-video" 
                                                                     data-video-id="<?= e($lec['youtube_video_id']) ?>" 
@@ -578,7 +615,7 @@ require_once __DIR__ . '/../includes/header.php';
                                                             </button>
 
                                                             <!-- Move Up -->
-                                                            <form method="POST" action="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $courseId ?>" class="d-inline">
+                                                            <form method="POST" action="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $courseId ?>" class="d-inline">
                                                                 <?= csrf_field(); ?>
                                                                 <input type="hidden" name="action" value="reorder_lecture">
                                                                 <input type="hidden" name="lecture_id" value="<?= $lec['id'] ?>">
@@ -589,7 +626,7 @@ require_once __DIR__ . '/../includes/header.php';
                                                             </form>
 
                                                             <!-- Move Down -->
-                                                            <form method="POST" action="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $courseId ?>" class="d-inline">
+                                                            <form method="POST" action="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $courseId ?>" class="d-inline">
                                                                 <?= csrf_field(); ?>
                                                                 <input type="hidden" name="action" value="reorder_lecture">
                                                                 <input type="hidden" name="lecture_id" value="<?= $lec['id'] ?>">
@@ -608,6 +645,7 @@ require_once __DIR__ . '/../includes/header.php';
                                                                     data-duration="<?= (int)$lec['duration_minutes'] ?>"
                                                                     data-order="<?= (int)$lec['order_index'] ?>"
                                                                     data-is-free="<?= (int)$lec['is_free_preview'] ?>"
+                                                                    data-approval-status="<?= e($lec['approval_status'] ?? 'pending') ?>"
                                                                     data-description="<?= e($lec['description'] ?? '') ?>"
                                                                     data-bs-toggle="modal" data-bs-target="#editLectureModal"
                                                                     style="font-size: 0.72rem;" title="Edit Lecture">
@@ -620,7 +658,7 @@ require_once __DIR__ . '/../includes/header.php';
                                                             </a>
 
                                                             <!-- Delete -->
-                                                            <a href="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $courseId ?>&action=delete_lecture&lecture_id=<?= $lec['id'] ?>&token=<?= csrf_token() ?>" 
+                                                            <a href="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $courseId ?>&action=delete_lecture&lecture_id=<?= $lec['id'] ?>&token=<?= csrf_token() ?>" 
                                                                class="btn btn-sm btn-outline-danger py-0 px-2" 
                                                                onclick="return confirm('Delete lecture \'<?= e(addslashes($lec['title'])) ?>\'?');" 
                                                                style="font-size: 0.72rem;" title="Delete">
@@ -683,7 +721,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <i class="fa-solid fa-triangle-exclamation me-1"></i> Please create a module first using the "Add Module" tab.
                         </div>
                     <?php else: ?>
-                        <form method="POST" action="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $courseId ?>" id="addLectureForm" novalidate>
+                        <form method="POST" action="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $courseId ?>" id="addLectureForm" novalidate>
                             <?= csrf_field(); ?>
                             <input type="hidden" name="action" value="add_lecture">
 
@@ -754,6 +792,15 @@ require_once __DIR__ . '/../includes/header.php';
                             </div>
 
                             <div class="mb-2">
+                                <label for="approval_status" class="form-label small fw-semibold mb-1">Frontend Visibility (Approval)</label>
+                                <select class="form-select form-select-sm" id="approval_status" name="approval_status">
+                                    <option value="pending">Pending Approval (Hidden on Frontend)</option>
+                                    <option value="approved">Approved (Visible on Frontend)</option>
+                                    <option value="rejected">Rejected (Hidden)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-2">
                                 <label for="lecture_description" class="form-label small fw-semibold mb-1">Notes / Summary (Optional)</label>
                                 <textarea class="form-control form-control-sm" id="lecture_description" name="lecture_description" rows="2" placeholder="Summary, code links, or key takeaway notes..."></textarea>
                             </div>
@@ -767,7 +814,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <!-- Tab 2: Add Module -->
                 <div class="tab-pane fade" id="tab-add-module" role="tabpanel">
-                    <form method="POST" action="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $courseId ?>" novalidate>
+                    <form method="POST" action="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $courseId ?>" novalidate>
                         <?= csrf_field(); ?>
                         <input type="hidden" name="action" value="add_module">
 
@@ -813,7 +860,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             
-            <form method="POST" action="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $courseId ?>" id="editLectureForm">
+            <form method="POST" action="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $courseId ?>" id="editLectureForm">
                 <?= csrf_field(); ?>
                 <input type="hidden" name="action" value="edit_lecture">
                 <input type="hidden" name="lecture_id" id="edit_lecture_id" value="">
@@ -873,6 +920,15 @@ require_once __DIR__ . '/../includes/header.php';
                         </div>
                     </div>
 
+                    <div class="mb-2">
+                        <label for="edit_approval_status" class="form-label small fw-semibold mb-1">Frontend Visibility (Approval)</label>
+                        <select class="form-select form-select-sm" id="edit_approval_status" name="approval_status">
+                            <option value="pending">Pending Approval (Hidden)</option>
+                            <option value="approved">Approved (Visible on Frontend)</option>
+                            <option value="rejected">Rejected (Hidden)</option>
+                        </select>
+                    </div>
+
                     <div class="mb-0">
                         <label for="edit_lecture_description" class="form-label small fw-semibold mb-1">Notes / Summary</label>
                         <textarea class="form-control form-control-sm" id="edit_lecture_description" name="lecture_description" rows="2"></textarea>
@@ -901,7 +957,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             
-            <form method="POST" action="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $courseId ?>">
+            <form method="POST" action="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $courseId ?>">
                 <?= csrf_field(); ?>
                 <input type="hidden" name="action" value="edit_module">
                 <input type="hidden" name="module_id" id="edit_modal_module_id" value="">
@@ -945,7 +1001,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             
-            <form method="POST" action="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $courseId ?>">
+            <form method="POST" action="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $courseId ?>">
                 <?= csrf_field(); ?>
                 <input type="hidden" name="action" value="add_module">
 
@@ -1117,6 +1173,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const duration = this.getAttribute('data-duration');
             const order = this.getAttribute('data-order');
             const isFree = this.getAttribute('data-is-free') === '1';
+            const appStatus = this.getAttribute('data-approval-status') || 'pending';
             const desc = this.getAttribute('data-description');
 
             document.getElementById('edit_lecture_id').value = lecId || '';
@@ -1126,6 +1183,8 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('edit_duration_minutes').value = duration || '10';
             document.getElementById('edit_order_index').value = order || '1';
             document.getElementById('edit_is_free_preview').checked = isFree;
+            const appSel = document.getElementById('edit_approval_status');
+            if (appSel) appSel.value = appStatus;
             document.getElementById('edit_lecture_description').value = desc || '';
 
             if (editInput) {

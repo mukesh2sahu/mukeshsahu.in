@@ -22,7 +22,7 @@ $tool = $stmt->fetch();
 
 if (!$tool) {
     set_flash('danger', 'AI Tool not found.');
-    header('Location: ' . ADMIN_URL . '/ai-tools/index.php');
+    header('Location: ' . ADMIN_URL . '/ai-tools/index');
     exit;
 }
 
@@ -85,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         log_activity('Edit AI Tool', 'ai_tools', "Updated AI tool '$name' (#$toolId)");
         set_flash('success', "AI tool '$name' updated successfully.");
-        header('Location: ' . ADMIN_URL . '/ai-tools/index.php');
+        header('Location: ' . ADMIN_URL . '/ai-tools/index');
         exit;
     }
 }
@@ -102,10 +102,10 @@ require_once __DIR__ . '/../includes/header.php';
             <span class="text-muted small">Update platform details, category, rating, features, and official launch link</span>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <a href="<?= APP_URL ?>/ai-tool-detail.php?id=<?= $tool['id'] ?>" target="_blank" class="btn btn-outline-info btn-sm">
+            <a href="<?= APP_URL ?>/ai-tool-detail?id=<?= $tool['id'] ?>" target="_blank" class="btn btn-outline-info btn-sm">
                 <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> View Public Page
             </a>
-            <a href="<?= ADMIN_URL ?>/ai-tools/index.php" class="btn btn-outline-secondary btn-sm">
+            <a href="<?= ADMIN_URL ?>/ai-tools/index" class="btn btn-outline-secondary btn-sm">
                 &larr; Back to AI Directory
             </a>
         </div>
@@ -123,7 +123,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= ADMIN_URL ?>/ai-tools/edit.php?id=<?= $tool['id'] ?>" novalidate>
+    <form method="POST" action="<?= ADMIN_URL ?>/ai-tools/edit?id=<?= $tool['id'] ?>" novalidate>
         <?= csrf_field(); ?>
 
         <div class="row g-3 mb-3">
@@ -192,7 +192,7 @@ require_once __DIR__ . '/../includes/header.php';
             <button type="submit" class="btn btn-purple-custom px-4 py-2">
                 <i class="fa-solid fa-floppy-disk me-2"></i> Save Changes
             </button>
-            <a href="<?= ADMIN_URL ?>/ai-tools/index.php" class="btn btn-outline-secondary px-4 py-2">
+            <a href="<?= ADMIN_URL ?>/ai-tools/index" class="btn btn-outline-secondary px-4 py-2">
                 Cancel
             </a>
         </div>

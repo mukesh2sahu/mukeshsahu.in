@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             log_activity('Add User', 'users', "Created new user $email (#$newId)");
             set_flash('success', "User account for $name created successfully.");
-            header('Location: ' . ADMIN_URL . '/users/index.php');
+            header('Location: ' . ADMIN_URL . '/users/index');
             exit;
         }
     }
@@ -86,7 +86,7 @@ require_once __DIR__ . '/../includes/header.php';
             <h4 class="fs-5 fw-bold text-dark mb-0">Create Platform Account</h4>
             <span class="text-muted small">Provide details for the new user or administrator</span>
         </div>
-        <a href="<?= ADMIN_URL ?>/users/index.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= ADMIN_URL ?>/users/index" class="btn btn-outline-secondary btn-sm">
             &larr; Back to Users
         </a>
     </div>
@@ -103,7 +103,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= ADMIN_URL ?>/users/add.php" novalidate>
+    <form method="POST" action="<?= ADMIN_URL ?>/users/add" novalidate>
         <?= csrf_field(); ?>
 
         <div class="row g-3 mb-3">

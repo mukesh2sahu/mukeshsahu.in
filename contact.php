@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
 
             set_flash('success', 'Thank you for reaching out! Your message has been sent successfully. Mukesh Sahu will respond shortly.');
-            header('Location: ' . APP_URL . '/contact.php');
+            header('Location: ' . APP_URL . '/contact');
             exit;
         } catch (Exception $e) {
             error_log('Contact form error: ' . $e->getMessage());
@@ -79,9 +79,9 @@ require_once __DIR__ . '/includes/header.php';
 $siteEmail = get_setting('site_email', 'contact@mukeshsahu.in');
 $sitePhone = get_setting('site_phone', '+91 98765 43210');
 $siteAddress = get_setting('site_address', 'Bengaluru, Karnataka, India');
-$linkedin = get_setting('social_linkedin', 'https://linkedin.com');
-$github = get_setting('social_github', 'https://github.com');
-$youtube = get_setting('social_youtube', 'https://youtube.com');
+$linkedin = get_setting('social_linkedin', 'https://www.linkedin.com/in/mukesh-sahu-48309a163/');
+$github = get_setting('social_github', 'https://github.com/mukesh2sahu');
+$youtube = get_setting('social_youtube', 'https://www.youtube.com/@engineermukeshsahu');
 $twitter = get_setting('social_twitter', 'https://twitter.com');
 ?>
 
@@ -167,7 +167,7 @@ $twitter = get_setting('social_twitter', 'https://twitter.com');
                     </div>
                 <?php endif; ?>
 
-                <form method="POST" action="<?= APP_URL ?>/contact.php" novalidate>
+                <form method="POST" action="<?= APP_URL ?>/contact" novalidate>
                     <?= csrf_field(); ?>
 
                     <div class="row g-3">

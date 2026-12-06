@@ -10,6 +10,11 @@ declare(strict_types=1);
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
+// Hide PHP technology signature from HTTP response headers
+if (function_exists('header_remove')) {
+    @header_remove('X-Powered-By');
+}
+
 // Secure Session Configuration
 if (session_status() === PHP_SESSION_NONE) {
     if (!headers_sent()) {

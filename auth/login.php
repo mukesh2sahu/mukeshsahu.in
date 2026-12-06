@@ -99,9 +99,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($redirect) {
                         header('Location: ' . $redirect);
                     } elseif (in_array($user['role_name'], ['admin', 'super_admin'])) {
-                        header('Location: ' . ADMIN_URL . '/dashboard.php');
+                        header('Location: ' . ADMIN_URL . '/dashboard');
                     } else {
-                        header('Location: ' . APP_URL . '/user/dashboard.php');
+                        header('Location: ' . APP_URL . '/user/dashboard');
                     }
                     exit;
                 }
@@ -147,7 +147,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                 <?php endif; ?>
 
-                <form method="POST" action="<?= APP_URL ?>/auth/login.php" novalidate>
+                <form method="POST" action="<?= APP_URL ?>/auth/login" novalidate>
                     <?= csrf_field(); ?>
 
                     <div class="mb-3">
@@ -161,7 +161,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <label for="password" class="form-label fw-semibold small mb-0">Password</label>
-                            <a href="<?= APP_URL ?>/auth/forgot-password.php" class="small text-primary fw-semibold">Forgot Password?</a>
+                            <a href="<?= APP_URL ?>/auth/forgot-password" class="small text-primary fw-semibold">Forgot Password?</a>
                         </div>
                         <div class="input-group mt-1">
                             <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-lock"></i></span>
@@ -186,7 +186,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="text-center mt-4 pt-3 border-top small text-secondary">
                     Don't have an account yet? 
-                    <a href="<?= APP_URL ?>/auth/register.php" class="fw-bold text-primary">Create an account</a>
+                    <a href="<?= APP_URL ?>/auth/register" class="fw-bold text-primary">Create an account</a>
                 </div>
             </div>
         </div>

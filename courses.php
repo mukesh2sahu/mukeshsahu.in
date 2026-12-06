@@ -14,7 +14,7 @@ require_login();
 
 // Route to detail if id is present
 if (!empty($_GET['id'])) {
-    header('Location: ' . APP_URL . '/course-detail.php?id=' . (int)$_GET['id']);
+    header('Location: ' . APP_URL . '/course-detail?id=' . (int)$_GET['id']);
     exit;
 }
 
@@ -33,7 +33,10 @@ $search = trim($_GET['search'] ?? '');
 $categorySlug = trim($_GET['category'] ?? '');
 $skillLevel = trim($_GET['level'] ?? '');
 
-$where = ["c.status = 'published'"];
+$where = [
+    "c.status = 'published'",
+    "EXISTS (SELECT 1 FROM course_lectures cl WHERE cl.course_id = c.id AND cl.approval_status = 'approved')"
+];
 $params = [];
 
 if ($search !== '') {
@@ -63,11 +66,12 @@ $countStmt = $db->prepare("
 $countStmt->execute($params);
 $totalCourses = (int)$countStmt->fetchColumn();
 
-// Fetch Courses with enrollment info
+// Fetch Courses with enrollment info (only approved video lectures)
 $coursesStmt = $db->prepare("
     SELECT c.*, cat.name AS category_name, cat.slug AS category_slug,
            e.progress_percentage, e.last_lecture_id,
-           (SELECT cl.id FROM course_lectures cl WHERE cl.course_id = c.id ORDER BY cl.order_index ASC LIMIT 1) AS first_lecture_id
+           (SELECT cl.id FROM course_lectures cl WHERE cl.course_id = c.id AND cl.approval_status = 'approved' ORDER BY cl.order_index ASC LIMIT 1) AS first_lecture_id,
+           (SELECT COUNT(*) FROM course_lectures cl WHERE cl.course_id = c.id AND cl.approval_status = 'approved') AS approved_lectures_count
     FROM courses c
     JOIN course_categories cat ON c.category_id = cat.id
     LEFT JOIN course_enrollments e ON (c.id = e.course_id AND e.user_id = :uid)
@@ -93,16 +97,21 @@ require_once __DIR__ . '/includes/header.php';
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-                <a href="<?= APP_URL ?>/user/my-courses.php" class="btn btn-outline-light">
-                    <i class="fa-solid fa-graduation-cap me-1"></i> My Enrolled Courses
-                </a>
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <a href="<?= APP_URL ?>/playlists" class="btn btn-danger">
+                        <i class="fa-brands fa-youtube me-1"></i> YouTube Playlists
+                    </a>
+                    <a href="<?= APP_URL ?>/user/my-courses" class="btn btn-outline-light">
+                        <i class="fa-solid fa-graduation-cap me-1"></i> My Enrolled Courses
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Filter & Search Bar -->
     <div class="custom-card p-4 mb-4">
-        <form method="GET" action="<?= APP_URL ?>/courses.php" class="row g-3 align-items-end">
+        <form method="GET" action="<?= APP_URL ?>/courses" class="row g-3 align-items-end">
             <div class="col-lg-6 col-md-6">
                 <label for="search" class="form-label small fw-semibold text-secondary">Search Courses</label>
                 <div class="input-group">
@@ -138,7 +147,7 @@ require_once __DIR__ . '/includes/header.php';
                     <i class="fa-solid fa-filter"></i>
                 </button>
                 <?php if ($search || $categorySlug || $skillLevel): ?>
-                    <a href="<?= APP_URL ?>/courses.php" class="btn btn-outline-secondary" title="Reset">
+                    <a href="<?= APP_URL ?>/courses" class="btn btn-outline-secondary" title="Reset">
                         <i class="fa-solid fa-rotate-left"></i>
                     </a>
                 <?php endif; ?>
@@ -148,11 +157,11 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Category Pills -->
     <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom overflow-auto">
-        <a href="<?= APP_URL ?>/courses.php" class="btn btn-sm <?= empty($categorySlug) ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
+        <a href="<?= APP_URL ?>/courses" class="btn btn-sm <?= empty($categorySlug) ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
             All (<?= $totalCourses ?>)
         </a>
         <?php foreach ($categories as $cat): ?>
-            <a href="<?= APP_URL ?>/courses.php?category=<?= e($cat['slug']) ?>" class="btn btn-sm <?= $categorySlug === $cat['slug'] ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
+            <a href="<?= APP_URL ?>/courses?category=<?= e($cat['slug']) ?>" class="btn btn-sm <?= $categorySlug === $cat['slug'] ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
                 <i class="fa-solid <?= e($cat['icon']) ?> me-1"></i> <?= e($cat['name']) ?>
             </a>
         <?php endforeach; ?>
@@ -169,12 +178,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="col-lg-3 col-md-6 col-12">
                     <div class="custom-card h-100">
                         <div class="course-thumb-wrapper">
-                            <?php 
-                                $thumbUrl = !empty($c['thumbnail']) && file_exists(APP_ROOT . '/assets/uploads/thumbnails/' . $c['thumbnail'])
-                                    ? ASSETS_URL . '/uploads/thumbnails/' . e($c['thumbnail'])
-                                    : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop&q=80';
-                            ?>
-                            <img src="<?= $thumbUrl ?>" alt="<?= e($c['title']) ?>" class="course-thumb-img">
+                            <img src="<?= e(get_course_thumbnail_url($c['thumbnail'] ?? null)) ?>" alt="<?= e($c['title']) ?>" class="course-thumb-img">
                             <span class="course-duration-badge">
                                 <i class="fa-regular fa-clock me-1"></i> <?= e($c['duration']) ?>
                             </span>
@@ -187,13 +191,13 @@ require_once __DIR__ . '/includes/header.php';
                             </div>
 
                             <h4 class="course-title">
-                                <a href="<?= APP_URL ?>/course-detail.php?id=<?= $c['id'] ?>" class="text-dark hover-primary">
+                                <a href="<?= APP_URL ?>/course-detail?id=<?= $c['id'] ?>" class="text-dark hover-primary">
                                     <?= e($c['title']) ?>
                                 </a>
                             </h4>
 
                             <div class="small text-muted mb-2">
-                                Instructor: <strong><?= e($c['instructor_name']) ?></strong> &bull; <?= (int)$c['total_lectures'] ?> Lectures
+                                Instructor: <strong><?= e($c['instructor_name']) ?></strong> &bull; <?= (int)$c['approved_lectures_count'] ?> Lectures
                             </div>
 
                             <p class="text-muted small flex-grow-1 mb-3">
@@ -213,15 +217,15 @@ require_once __DIR__ . '/includes/header.php';
                             <?php endif; ?>
 
                             <div class="pt-3 border-top d-flex align-items-center justify-content-between">
-                                <a href="<?= APP_URL ?>/course-detail.php?id=<?= $c['id'] ?>" class="btn btn-sm btn-outline-secondary">
+                                <a href="<?= APP_URL ?>/course-detail?id=<?= $c['id'] ?>" class="btn btn-sm btn-outline-secondary">
                                     Syllabus
                                 </a>
                                 <?php if ($isEnrolled): ?>
-                                    <a href="<?= APP_URL ?>/watch.php?course_id=<?= $c['id'] ?><?= $targetLectureId ? '&lecture_id=' . $targetLectureId : '' ?>" class="btn btn-sm btn-success">
+                                    <a href="<?= APP_URL ?>/watch?course_id=<?= $c['id'] ?><?= $targetLectureId ? '&lecture_id=' . $targetLectureId : '' ?>" class="btn btn-sm btn-success">
                                         <?= $perc > 0 ? 'Resume' : 'Watch' ?> <i class="fa-solid fa-play ms-1"></i>
                                     </a>
                                 <?php else: ?>
-                                    <a href="<?= APP_URL ?>/modules/courses/enroll.php?id=<?= $c['id'] ?>" class="btn btn-sm btn-primary-custom">
+                                    <a href="<?= APP_URL ?>/modules/courses/enroll?id=<?= $c['id'] ?>" class="btn btn-sm btn-primary-custom">
                                         Enroll Now <i class="fa-solid fa-arrow-right ms-1"></i>
                                     </a>
                                 <?php endif; ?>
@@ -240,7 +244,7 @@ require_once __DIR__ . '/includes/header.php';
             <p class="text-muted small mb-4" style="max-width: 450px; margin: 0 auto;">
                 Try searching for different keywords or clear selected category and level filters.
             </p>
-            <a href="<?= APP_URL ?>/courses.php" class="btn btn-outline-custom">
+            <a href="<?= APP_URL ?>/courses" class="btn btn-outline-custom">
                 <i class="fa-solid fa-rotate-left me-1"></i> Reset Filters
             </a>
         </div>

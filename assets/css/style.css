@@ -754,6 +754,94 @@ a:hover {
 }
 
 /* ========================================================
+   YOUTUBE PLAYLISTS HUB & CARDS
+======================================================== */
+.yt-badge-pill {
+    background: rgba(239, 68, 68, 0.12);
+    color: #dc2626;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.yt-subscribe-btn {
+    background: #dc2626;
+    color: #ffffff;
+    border: 1px solid #dc2626;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition);
+}
+
+.yt-subscribe-btn:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.3);
+}
+
+.playlist-count-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 36%;
+    background: rgba(15, 23, 42, 0.84);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    font-weight: 700;
+    font-size: 0.82rem;
+    transition: var(--transition);
+}
+
+.custom-card:hover .playlist-count-badge {
+    background: rgba(37, 99, 235, 0.88);
+}
+
+.playlist-queue-scroll {
+    max-height: 430px;
+    overflow-y: auto;
+}
+
+.playlist-queue-item {
+    border-left: 3px solid transparent;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.playlist-queue-item:hover {
+    background-color: #f8fafc;
+}
+
+.playlist-queue-item.active {
+    background-color: var(--electric-blue-light);
+    border-left-color: var(--electric-blue);
+    color: var(--primary-navy);
+}
+
+.playlist-queue-thumb {
+    width: 84px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+/* ========================================================
    FOOTER
 ======================================================== */
 .footer-custom {

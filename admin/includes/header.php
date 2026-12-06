@@ -112,10 +112,10 @@ $pageTitle = isset($pageTitle) ? e($pageTitle) . ' | Admin Console' : 'Admin Con
                 window.history.back();
             } else {
                 var p = window.location.pathname;
-                if (p.indexOf('/admin/dashboard.php') !== -1 || p.endsWith('/admin/')) {
-                    window.location.href = window.APP_URL + '/index.php';
+                if (p.indexOf('/admin/dashboard') !== -1 || p.endsWith('/admin/')) {
+                    window.location.href = window.APP_URL + '/index';
                 } else {
-                    window.location.href = window.ADMIN_URL + '/dashboard.php';
+                    window.location.href = window.ADMIN_URL + '/dashboard';
                 }
             }
         }
@@ -143,7 +143,7 @@ $pageTitle = isset($pageTitle) ? e($pageTitle) . ' | Admin Console' : 'Admin Con
             </div>
 
             <div class="d-flex align-items-center gap-3">
-                <a href="<?= APP_URL ?>/index.php" target="_blank" class="btn btn-outline-custom btn-sm">
+                <a href="<?= APP_URL ?>/index" target="_blank" class="btn btn-outline-custom btn-sm">
                     <i class="fa-solid fa-globe me-1"></i> View Live Site
                 </a>
                 <div class="dropdown">
@@ -152,10 +152,10 @@ $pageTitle = isset($pageTitle) ? e($pageTitle) . ' | Admin Console' : 'Admin Con
                         <span class="small fw-bold"><?= e($adminUser['name']) ?></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                        <li><a class="dropdown-item py-2" href="<?= ADMIN_URL ?>/settings/index.php"><i class="fa-solid fa-gear me-2 text-muted"></i> Settings</a></li>
-                        <li><a class="dropdown-item py-2" href="<?= APP_URL ?>/user/dashboard.php"><i class="fa-solid fa-table-columns me-2 text-muted"></i> User View</a></li>
+                        <li><a class="dropdown-item py-2" href="<?= ADMIN_URL ?>/settings/index"><i class="fa-solid fa-gear me-2 text-muted"></i> Settings</a></li>
+                        <li><a class="dropdown-item py-2" href="<?= APP_URL ?>/user/dashboard"><i class="fa-solid fa-table-columns me-2 text-muted"></i> User View</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="<?= APP_URL ?>/auth/logout.php"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="<?= APP_URL ?>/auth/logout"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a></li>
                     </ul>
                 </div>
             </div>

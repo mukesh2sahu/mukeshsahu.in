@@ -37,6 +37,14 @@ if ($courseId <= 0 || $lectureId <= 0 || !$userId) {
 
 $db = get_db();
 
+// Ensure lecture exists and is admin-approved
+$lecChk = $db->prepare("SELECT id FROM course_lectures WHERE id = :lid AND course_id = :cid AND approval_status = 'approved' LIMIT 1");
+$lecChk->execute([':lid' => $lectureId, ':cid' => $courseId]);
+if (!$lecChk->fetch()) {
+    echo json_encode(['success' => false, 'message' => 'Lecture not available.']);
+    exit;
+}
+
 // Auto-enroll if not already enrolled
 $checkEnroll = $db->prepare("SELECT id FROM course_enrollments WHERE user_id = :uid AND course_id = :cid LIMIT 1");
 $checkEnroll->execute([':uid' => $userId, ':cid' => $courseId]);

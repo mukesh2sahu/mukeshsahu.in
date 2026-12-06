@@ -88,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         log_activity('Add Blog', 'blogs', "Published article '$title' (#$newId)");
         set_flash('success', "Article '$title' created successfully.");
-        header('Location: ' . ADMIN_URL . '/blogs/index.php');
+        header('Location: ' . ADMIN_URL . '/blogs/index');
         exit;
     }
 }
@@ -104,7 +104,7 @@ require_once __DIR__ . '/../includes/header.php';
             <h4 class="fs-5 fw-bold text-dark mb-0">Compose New Article</h4>
             <span class="text-muted small">Share tutorials, technical deep dives, or career advice</span>
         </div>
-        <a href="<?= ADMIN_URL ?>/blogs/index.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= ADMIN_URL ?>/blogs/index" class="btn btn-outline-secondary btn-sm">
             &larr; Back to Blogs
         </a>
     </div>
@@ -121,7 +121,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= ADMIN_URL ?>/blogs/add.php" enctype="multipart/form-data" novalidate>
+    <form method="POST" action="<?= ADMIN_URL ?>/blogs/add" enctype="multipart/form-data" novalidate>
         <?= csrf_field(); ?>
 
         <div class="row g-3 mb-3">

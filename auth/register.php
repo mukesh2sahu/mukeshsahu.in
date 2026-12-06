@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 set_flash('success', 'Account created successfully! Welcome to the MukeshSahu platform.');
 
-                $redirect = $_SESSION['redirect_url'] ?? (APP_URL . '/user/dashboard.php');
+                $redirect = $_SESSION['redirect_url'] ?? (APP_URL . '/user/dashboard');
                 unset($_SESSION['redirect_url']);
                 header('Location: ' . $redirect);
                 exit;
@@ -149,7 +149,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                 <?php endif; ?>
 
-                <form method="POST" action="<?= APP_URL ?>/auth/register.php" novalidate>
+                <form method="POST" action="<?= APP_URL ?>/auth/register" novalidate>
                     <?= csrf_field(); ?>
 
                     <div class="mb-3">
@@ -214,7 +214,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="text-center mt-4 pt-3 border-top small text-secondary">
                     Already have an account? 
-                    <a href="<?= APP_URL ?>/auth/login.php" class="fw-bold text-primary">Sign In here</a>
+                    <a href="<?= APP_URL ?>/auth/login" class="fw-bold text-primary">Sign In here</a>
                 </div>
             </div>
         </div>

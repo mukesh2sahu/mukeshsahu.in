@@ -16,7 +16,7 @@ $userId = current_user_id();
 
 if ($courseId <= 0 || !$userId) {
     set_flash('danger', 'Invalid course specified.');
-    header('Location: ' . APP_URL . '/courses.php');
+    header('Location: ' . APP_URL . '/courses');
     exit;
 }
 
@@ -29,7 +29,7 @@ $course = $stmt->fetch();
 
 if (!$course) {
     set_flash('danger', 'Course not found.');
-    header('Location: ' . APP_URL . '/courses.php');
+    header('Location: ' . APP_URL . '/courses');
     exit;
 }
 
@@ -58,5 +58,5 @@ if (!$enrollment) {
 
 $targetLecture = $enrollment['last_lecture_id'] ?? $firstLectureId;
 
-header('Location: ' . APP_URL . '/watch.php?course_id=' . $courseId . ($targetLecture ? '&lecture_id=' . $targetLecture : ''));
+header('Location: ' . APP_URL . '/watch?course_id=' . $courseId . ($targetLecture ? '&lecture_id=' . $targetLecture : ''));
 exit;

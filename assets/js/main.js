@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const icon = this.querySelector('i');
             const countSpan = document.getElementById('saved-jobs-count');
 
-            fetch(window.APP_URL + '/modules/jobs/save-toggle.php', {
+            fetch(window.APP_URL + '/modules/jobs/save-toggle', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const token = this.getAttribute('data-csrf');
             const icon = this.querySelector('i');
 
-            fetch(window.APP_URL + '/modules/ai-tools/save-toggle.php', {
+            fetch(window.APP_URL + '/modules/ai-tools/save-toggle', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const progressBar = document.getElementById('course-progress-bar');
             const progressText = document.getElementById('course-progress-text');
 
-            fetch(window.APP_URL + '/modules/courses/toggle-progress.php', {
+            fetch(window.APP_URL + '/modules/courses/toggle-progress', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',

@@ -27,7 +27,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete') {
     } else {
         set_flash('danger', 'Invalid security token.');
     }
-    header('Location: ' . ADMIN_URL . '/contacts/index.php');
+    header('Location: ' . ADMIN_URL . '/contacts/index');
     exit;
 }
 
@@ -41,7 +41,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'toggle_read') {
         $upd->execute([':id' => $msgId]);
         set_flash('success', 'Message read status updated.');
     }
-    header('Location: ' . ADMIN_URL . '/contacts/index.php');
+    header('Location: ' . ADMIN_URL . '/contacts/index');
     exit;
 }
 
@@ -86,7 +86,7 @@ require_once __DIR__ . '/../includes/header.php';
                             </div>
                         </td>
                         <td>
-                            <a href="<?= ADMIN_URL ?>/contacts/view.php?id=<?= $m['id'] ?>" class="text-dark hover-primary text-decoration-none">
+                            <a href="<?= ADMIN_URL ?>/contacts/view?id=<?= $m['id'] ?>" class="text-dark hover-primary text-decoration-none">
                                 <?= e(truncate_text($m['subject'], 35)) ?>
                             </a>
                         </td>
@@ -109,13 +109,13 @@ require_once __DIR__ . '/../includes/header.php';
                         </td>
                         <td class="text-end fw-normal">
                             <div class="d-flex justify-content-end gap-1">
-                                <a href="<?= ADMIN_URL ?>/contacts/view.php?id=<?= $m['id'] ?>" class="btn btn-sm btn-outline-primary" title="View Message">
+                                <a href="<?= ADMIN_URL ?>/contacts/view?id=<?= $m['id'] ?>" class="btn btn-sm btn-outline-primary" title="View Message">
                                     <i class="fa-solid fa-envelope-open-text"></i>
                                 </a>
-                                <a href="<?= ADMIN_URL ?>/contacts/index.php?action=toggle_read&id=<?= $m['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-secondary" title="Toggle Read Status">
+                                <a href="<?= ADMIN_URL ?>/contacts/index?action=toggle_read&id=<?= $m['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-secondary" title="Toggle Read Status">
                                     <i class="fa-solid <?= $m['is_read'] ? 'fa-envelope' : 'fa-envelope-open' ?>"></i>
                                 </a>
-                                <a href="<?= ADMIN_URL ?>/contacts/index.php?action=delete&id=<?= $m['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-danger" title="Delete Message" onclick="return confirm('Delete this inquiry?');">
+                                <a href="<?= ADMIN_URL ?>/contacts/index?action=delete&id=<?= $m['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-danger" title="Delete Message" onclick="return confirm('Delete this inquiry?');">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </a>
                             </div>

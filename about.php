@@ -23,9 +23,9 @@ $educationList = json_decode($educationJson, true) ?: [];
 $experienceList = json_decode($experienceJson, true) ?: [];
 $skillsList = json_decode($skillsJson, true) ?: [];
 
-$github = get_setting('social_github', 'https://github.com');
-$linkedin = get_setting('social_linkedin', 'https://linkedin.com');
-$youtube = get_setting('social_youtube', 'https://youtube.com');
+$github = get_setting('social_github', 'https://github.com/mukesh2sahu');
+$linkedin = get_setting('social_linkedin', 'https://www.linkedin.com/in/mukesh-sahu-48309a163/');
+$youtube = get_setting('social_youtube', 'https://www.youtube.com/@engineermukeshsahu');
 $twitter = get_setting('social_twitter', 'https://twitter.com');
 ?>
 
@@ -107,7 +107,9 @@ $twitter = get_setting('social_twitter', 'https://twitter.com');
                                         <h5 class="fs-6 fw-bold mb-0 text-dark"><?= e($exp['role'] ?? '') ?></h5>
                                         <span class="badge bg-light text-primary border small"><?= e($exp['period'] ?? '') ?></span>
                                     </div>
-                                    <div class="text-secondary small fw-semibold mb-2"><?= e($exp['company'] ?? '') ?></div>
+                                    <?php if (!empty($exp['company'])): ?>
+                                        <div class="text-secondary small fw-semibold mb-2"><?= e($exp['company']) ?></div>
+                                    <?php endif; ?>
                                     <p class="text-muted small mb-0"><?= e($exp['description'] ?? '') ?></p>
                                 </div>
                             </div>

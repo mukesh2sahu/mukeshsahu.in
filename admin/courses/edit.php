@@ -22,7 +22,7 @@ $course = $stmt->fetch();
 
 if (!$course) {
     set_flash('danger', 'Course not found.');
-    header('Location: ' . ADMIN_URL . '/courses/index.php');
+    header('Location: ' . ADMIN_URL . '/courses/index');
     exit;
 }
 
@@ -94,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         log_activity('Edit Course', 'courses', "Updated course '$title' (#$courseId)");
         set_flash('success', "Course '$title' updated successfully.");
-        header('Location: ' . ADMIN_URL . '/courses/index.php');
+        header('Location: ' . ADMIN_URL . '/courses/index');
         exit;
     }
 }
@@ -111,10 +111,10 @@ require_once __DIR__ . '/../includes/header.php';
             <span class="text-muted small">Update course overview, thumbnails, and status</span>
         </div>
         <div class="d-flex gap-2">
-            <a href="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $course['id'] ?>" class="btn btn-outline-primary btn-sm">
+            <a href="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $course['id'] ?>" class="btn btn-outline-primary btn-sm">
                 <i class="fa-solid fa-list-check me-1"></i> Manage Video Lectures
             </a>
-            <a href="<?= ADMIN_URL ?>/courses/index.php" class="btn btn-outline-secondary btn-sm">
+            <a href="<?= ADMIN_URL ?>/courses/index" class="btn btn-outline-secondary btn-sm">
                 &larr; Back to Courses
             </a>
         </div>
@@ -132,7 +132,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= ADMIN_URL ?>/courses/edit.php?id=<?= $course['id'] ?>" enctype="multipart/form-data" novalidate>
+    <form method="POST" action="<?= ADMIN_URL ?>/courses/edit?id=<?= $course['id'] ?>" enctype="multipart/form-data" novalidate>
         <?= csrf_field(); ?>
 
         <div class="row g-3 mb-3">

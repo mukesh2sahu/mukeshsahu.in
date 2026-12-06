@@ -7,6 +7,11 @@ declare(strict_types=1);
 
 $pageTitle = 'Home | Personal Learning & Technology Platform';
 require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/includes/youtube-playlists.php';
+
+$featuredPlaylists = get_featured_youtube_playlists(4);
+$allPlaylistsCount = count(get_youtube_playlists());
+$categories = get_youtube_playlist_categories();
 
 $db = get_db();
 
@@ -21,12 +26,14 @@ $jobsStmt = $db->query("
 ");
 $latestJobs = $jobsStmt->fetchAll();
 
-// 2. Fetch Featured Courses (Limit 4)
+// 2. Fetch Featured Courses (Limit 4) - only courses with approved video lectures
 $coursesStmt = $db->query("
-    SELECT c.*, cat.name AS category_name 
+    SELECT c.*, cat.name AS category_name,
+           (SELECT COUNT(*) FROM course_lectures cl WHERE cl.course_id = c.id AND cl.approval_status = 'approved') AS approved_lectures_count
     FROM courses c 
     JOIN course_categories cat ON c.category_id = cat.id 
-    WHERE c.status = 'published' 
+    WHERE c.status = 'published'
+      AND EXISTS (SELECT 1 FROM course_lectures cl WHERE cl.course_id = c.id AND cl.approval_status = 'approved')
     ORDER BY c.is_featured DESC, c.created_at DESC 
     LIMIT 4
 ");
@@ -77,13 +84,13 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                     Explore IT Opportunities, Learn New Technologies, Discover AI Tools, and Stay Updated. A unified personal platform bridging real-world engineering with industry careers.
                 </p>
                 <div class="d-flex flex-wrap gap-3 mb-4">
-                    <a href="<?= APP_URL ?>/courses.php" class="btn btn-primary-custom btn-lg">
+                    <a href="<?= APP_URL ?>/courses" class="btn btn-primary-custom btn-lg">
                         <i class="fa-solid fa-graduation-cap"></i> Explore Courses
                     </a>
-                    <a href="<?= APP_URL ?>/jobs.php" class="btn btn-outline-custom btn-lg">
+                    <a href="<?= APP_URL ?>/jobs" class="btn btn-outline-custom btn-lg">
                         <i class="fa-solid fa-briefcase"></i> Find IT Jobs
                     </a>
-                    <a href="<?= APP_URL ?>/ai-tools.php" class="btn btn-purple-custom btn-lg">
+                    <a href="<?= APP_URL ?>/ai-tools" class="btn btn-purple-custom btn-lg">
                         <i class="fa-solid fa-robot"></i> Discover AI Tools
                     </a>
                 </div>
@@ -144,7 +151,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                         <?= e(truncate_text(get_setting('about_bio', 'Software engineer and mentor with industry expertise in full-stack architecture, AI engineering, and modern web application development.'), 260)) ?>
                     </p>
                     <div class="d-flex flex-wrap gap-3">
-                        <a href="<?= APP_URL ?>/about.php" class="btn btn-outline-light px-4 py-2">
+                        <a href="<?= APP_URL ?>/about" class="btn btn-outline-light px-4 py-2">
                             Read Full Biography <i class="fa-solid fa-arrow-right ms-2"></i>
                         </a>
                     </div>
@@ -219,7 +226,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                 <p class="text-muted mb-0">Verified tech positions from top startups, product agencies, and enterprises.</p>
             </div>
             <div class="mt-3 mt-md-0">
-                <a href="<?= APP_URL ?>/jobs.php" class="btn btn-outline-custom">
+                <a href="<?= APP_URL ?>/jobs" class="btn btn-outline-custom">
                     Explore All Jobs <i class="fa-solid fa-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -238,7 +245,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                             </span>
                         </div>
                         <h4 class="job-title">
-                            <a href="<?= APP_URL ?>/jobs.php?id=<?= $job['id'] ?>" class="text-dark hover-primary">
+                            <a href="<?= APP_URL ?>/jobs?id=<?= $job['id'] ?>" class="text-dark hover-primary">
                                 <?= e($job['title']) ?>
                             </a>
                         </h4>
@@ -260,7 +267,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                             <span class="small text-muted">
                                 <i class="fa-regular fa-clock me-1"></i> <?= time_ago($job['created_at']) ?>
                             </span>
-                            <a href="<?= APP_URL ?>/jobs.php?id=<?= $job['id'] ?>" class="btn btn-sm btn-outline-custom">
+                            <a href="<?= APP_URL ?>/jobs?id=<?= $job['id'] ?>" class="btn btn-sm btn-outline-custom">
                                 <?php if (is_logged_in()): ?>
                                     View Details <i class="fa-solid fa-arrow-right ms-1"></i>
                                 <?php else: ?>
@@ -285,7 +292,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                 <p class="text-muted mb-0">High-impact engineering courses with structured modules and YouTube player integration.</p>
             </div>
             <div class="mt-3 mt-md-0">
-                <a href="<?= APP_URL ?>/courses.php" class="btn btn-outline-custom">
+                <a href="<?= APP_URL ?>/courses" class="btn btn-outline-custom">
                     View All Courses <i class="fa-solid fa-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -296,12 +303,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                 <div class="col-lg-3 col-md-6 col-12">
                     <div class="custom-card h-100">
                         <div class="course-thumb-wrapper">
-                            <?php 
-                                $thumbUrl = !empty($course['thumbnail']) && file_exists(APP_ROOT . '/assets/uploads/thumbnails/' . $course['thumbnail'])
-                                    ? ASSETS_URL . '/uploads/thumbnails/' . e($course['thumbnail'])
-                                    : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop&q=80';
-                            ?>
-                            <img src="<?= $thumbUrl ?>" alt="<?= e($course['title']) ?>" class="course-thumb-img">
+                            <img src="<?= e(get_course_thumbnail_url($course['thumbnail'] ?? null)) ?>" alt="<?= e($course['title']) ?>" class="course-thumb-img">
                             <span class="course-duration-badge">
                                 <i class="fa-regular fa-clock me-1"></i> <?= e($course['duration']) ?>
                             </span>
@@ -312,7 +314,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                                 <span class="badge bg-light text-dark border"><?= e($course['skill_level']) ?></span>
                             </div>
                             <h4 class="course-title">
-                                <a href="<?= APP_URL ?>/course-detail.php?id=<?= $course['id'] ?>" class="text-dark hover-primary">
+                                <a href="<?= APP_URL ?>/course-detail?id=<?= $course['id'] ?>" class="text-dark hover-primary">
                                     <?= e($course['title']) ?>
                                 </a>
                             </h4>
@@ -321,9 +323,9 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                             </p>
                             <div class="pt-3 border-top d-flex align-items-center justify-content-between">
                                 <div class="small text-muted">
-                                    <i class="fa-solid fa-layer-group me-1 text-primary"></i> <?= (int)$course['total_lectures'] ?> Lectures
+                                    <i class="fa-solid fa-layer-group me-1 text-primary"></i> <?= (int)$course['approved_lectures_count'] ?> Lectures
                                 </div>
-                                <a href="<?= APP_URL ?>/course-detail.php?id=<?= $course['id'] ?>" class="btn btn-sm btn-primary-custom">
+                                <a href="<?= APP_URL ?>/course-detail?id=<?= $course['id'] ?>" class="btn btn-sm btn-primary-custom">
                                     <?php if (is_logged_in()): ?>
                                         Access Course <i class="fa-solid fa-play ms-1"></i>
                                     <?php else: ?>
@@ -339,6 +341,36 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
     </div>
 </section>
 
+<!-- 4b. YouTube Channel Playlists Section (@engineermukeshsahu) -->
+<?php if (!empty($featuredPlaylists)): ?>
+<section class="section-padding bg-white border-top border-bottom" id="youtube-playlists">
+    <div class="container-fluid px-3 px-md-4 px-xl-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <div>
+                <div class="section-subtitle text-danger"><i class="fa-brands fa-youtube me-1"></i> @engineermukeshsahu</div>
+                <h2 class="section-title">Official YouTube Playlists</h2>
+                <p class="text-muted mb-0">Watch curated playlists on AI Lab, Real-World Projects, C Programming, IT Jobs, and MCA Guidance directly on the site.</p>
+            </div>
+            <div class="mt-3 mt-md-0 d-flex flex-wrap gap-2">
+                <a href="<?= e(get_setting('social_youtube', MUKESH_YOUTUBE_CHANNEL_URL)) ?>?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="yt-subscribe-btn btn-sm">
+                    <i class="fa-brands fa-youtube"></i> Subscribe
+                </a>
+                <a href="<?= APP_URL ?>/playlists" class="btn btn-outline-custom">
+                    Explore All <?= $allPlaylistsCount ?> Playlists <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-3 g-xl-4">
+            <?php foreach ($featuredPlaylists as $pl):
+                $isActiveCard = false;
+                require __DIR__ . '/includes/playlist-card.php';
+            endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
 <!-- 5. Popular AI Tools Section -->
 <section class="section-padding" id="ai-tools">
     <div class="container-fluid px-3 px-md-4 px-xl-5">
@@ -349,7 +381,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                 <p class="text-muted mb-0">Curated artificial intelligence tools and coding assistants to supercharge your workflow.</p>
             </div>
             <div class="mt-3 mt-md-0">
-                <a href="<?= APP_URL ?>/ai-tools.php" class="btn btn-purple-custom">
+                <a href="<?= APP_URL ?>/ai-tools" class="btn btn-purple-custom">
                     Explore All AI Tools <i class="fa-solid fa-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -379,7 +411,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                             <?= e(truncate_text($tool['description'], 70)) ?>
                         </p>
                         <div class="border-top pt-2 mt-auto">
-                            <a href="<?= APP_URL ?>/ai-tools.php?id=<?= $tool['id'] ?>" class="btn btn-sm btn-outline-custom w-100 py-1" style="font-size: 0.78rem;">
+                            <a href="<?= APP_URL ?>/ai-tools?id=<?= $tool['id'] ?>" class="btn btn-sm btn-outline-custom w-100 py-1" style="font-size: 0.78rem;">
                                 <?php if (is_logged_in()): ?>
                                     Explore Tool <i class="fa-solid fa-arrow-up-right-from-square ms-1" style="font-size: 0.65rem;"></i>
                                 <?php else: ?>
@@ -404,7 +436,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                 <p class="text-muted mb-0">Articles, engineering tutorials, architecture reviews, and career guidance.</p>
             </div>
             <div class="mt-3 mt-md-0">
-                <a href="<?= APP_URL ?>/blogs.php" class="btn btn-outline-custom">
+                <a href="<?= APP_URL ?>/blogs" class="btn btn-outline-custom">
                     Read All Articles <i class="fa-solid fa-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -432,7 +464,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                                 <span class="blog-meta"><i class="fa-regular fa-calendar me-1"></i> <?= format_date($blog['published_at']) ?></span>
                             </div>
                             <h4 class="blog-title">
-                                <a href="<?= APP_URL ?>/blog-detail.php?slug=<?= e($blog['slug']) ?>" class="text-dark hover-primary">
+                                <a href="<?= APP_URL ?>/blog-detail?slug=<?= e($blog['slug']) ?>" class="text-dark hover-primary">
                                     <?= e($blog['title']) ?>
                                 </a>
                             </h4>
@@ -443,7 +475,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                                 <span class="small text-muted">
                                     <i class="fa-regular fa-eye me-1"></i> <?= (int)$blog['views_count'] ?> views
                                 </span>
-                                <a href="<?= APP_URL ?>/blog-detail.php?slug=<?= e($blog['slug']) ?>" class="btn btn-sm btn-link text-primary fw-semibold p-0">
+                                <a href="<?= APP_URL ?>/blog-detail?slug=<?= e($blog['slug']) ?>" class="btn btn-sm btn-link text-primary fw-semibold p-0">
                                     Read Article <i class="fa-solid fa-arrow-right ms-1"></i>
                                 </a>
                             </div>
@@ -506,7 +538,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                     </p>
                 </div>
                 <div class="col-md-4 text-md-end">
-                    <a href="<?= APP_URL ?>/contact.php" class="btn btn-primary-custom btn-lg">
+                    <a href="<?= APP_URL ?>/contact" class="btn btn-primary-custom btn-lg">
                         <i class="fa-solid fa-paper-plane"></i> Contact Mukesh Sahu
                     </a>
                 </div>

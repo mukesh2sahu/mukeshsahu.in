@@ -22,7 +22,7 @@ $blog = $stmt->fetch();
 
 if (!$blog) {
     set_flash('danger', 'Blog post not found.');
-    header('Location: ' . ADMIN_URL . '/blogs/index.php');
+    header('Location: ' . ADMIN_URL . '/blogs/index');
     exit;
 }
 
@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         log_activity('Edit Blog', 'blogs', "Updated article '$title' (#$blogId)");
         set_flash('success', "Article '$title' updated successfully.");
-        header('Location: ' . ADMIN_URL . '/blogs/index.php');
+        header('Location: ' . ADMIN_URL . '/blogs/index');
         exit;
     }
 }
@@ -101,10 +101,10 @@ require_once __DIR__ . '/../includes/header.php';
             <span class="text-muted small">Views: <?= (int)$blog['views_count'] ?> &bull; Slug: <code><?= e($blog['slug']) ?></code></span>
         </div>
         <div class="d-flex gap-2">
-            <a href="<?= APP_URL ?>/blog-detail.php?slug=<?= e($blog['slug']) ?>" target="_blank" class="btn btn-outline-info btn-sm">
+            <a href="<?= APP_URL ?>/blog-detail?slug=<?= e($blog['slug']) ?>" target="_blank" class="btn btn-outline-info btn-sm">
                 <i class="fa-solid fa-eye me-1"></i> View Live
             </a>
-            <a href="<?= ADMIN_URL ?>/blogs/index.php" class="btn btn-outline-secondary btn-sm">
+            <a href="<?= ADMIN_URL ?>/blogs/index" class="btn btn-outline-secondary btn-sm">
                 &larr; Back to Blogs
             </a>
         </div>
@@ -122,7 +122,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= ADMIN_URL ?>/blogs/edit.php?id=<?= $blog['id'] ?>" enctype="multipart/form-data" novalidate>
+    <form method="POST" action="<?= ADMIN_URL ?>/blogs/edit?id=<?= $blog['id'] ?>" enctype="multipart/form-data" novalidate>
         <?= csrf_field(); ?>
 
         <div class="row g-3 mb-3">

@@ -27,7 +27,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete') {
     } else {
         set_flash('danger', 'Invalid security token.');
     }
-    header('Location: ' . ADMIN_URL . '/courses/index.php');
+    header('Location: ' . ADMIN_URL . '/courses/index');
     exit;
 }
 
@@ -54,10 +54,10 @@ require_once __DIR__ . '/../includes/header.php';
             <p class="text-muted small mb-0">Total <?= count($courses) ?> online courses managed</p>
         </div>
         <div class="d-flex gap-2">
-            <a href="<?= ADMIN_URL ?>/courses/enrollments.php" class="btn btn-outline-primary btn-sm">
+            <a href="<?= ADMIN_URL ?>/courses/enrollments" class="btn btn-outline-primary btn-sm">
                 <i class="fa-solid fa-user-graduate me-1"></i> View All Enrollments
             </a>
-            <a href="<?= ADMIN_URL ?>/courses/add.php" class="btn btn-primary-custom btn-sm">
+            <a href="<?= ADMIN_URL ?>/courses/add" class="btn btn-primary-custom btn-sm">
                 <i class="fa-solid fa-plus me-1"></i> Add New Course
             </a>
         </div>
@@ -80,18 +80,16 @@ require_once __DIR__ . '/../includes/header.php';
             </thead>
             <tbody>
                 <?php foreach ($courses as $c): 
-                    $thumbUrl = !empty($c['thumbnail']) && file_exists(APP_ROOT . '/assets/uploads/thumbnails/' . $c['thumbnail'])
-                        ? ASSETS_URL . '/uploads/thumbnails/' . e($c['thumbnail'])
-                        : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=100&auto=format&fit=crop&q=80';
+                    $thumbUrl = get_course_thumbnail_url($c['thumbnail'] ?? null, 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=100&auto=format&fit=crop&q=80');
                 ?>
                     <tr>
                         <td class="fw-bold text-muted"><?= $c['id'] ?></td>
                         <td>
                             <div class="d-flex align-items-center gap-3">
-                                <img src="<?= $thumbUrl ?>" alt="<?= e($c['title']) ?>" class="rounded-2 border" style="width: 60px; height: 38px; object-fit: cover;">
+                                <img src="<?= e($thumbUrl) ?>" alt="<?= e($c['title']) ?>" class="rounded-2 border" style="width: 60px; height: 38px; object-fit: cover;">
                                 <div>
                                     <div class="fw-bold text-dark">
-                                        <a href="<?= APP_URL ?>/course-detail.php?id=<?= $c['id'] ?>" target="_blank" class="text-dark hover-primary">
+                                        <a href="<?= APP_URL ?>/course-detail?id=<?= $c['id'] ?>" target="_blank" class="text-dark hover-primary">
                                             <?= e($c['title']) ?>
                                         </a>
                                     </div>
@@ -109,12 +107,12 @@ require_once __DIR__ . '/../includes/header.php';
                             <span class="small text-secondary"><?= e($c['duration']) ?></span>
                         </td>
                         <td>
-                            <a href="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $c['id'] ?>" class="badge bg-info-subtle text-info border text-decoration-none">
+                            <a href="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $c['id'] ?>" class="badge bg-info-subtle text-info border text-decoration-none">
                                 <i class="fa-solid fa-play me-1"></i> <?= (int)$c['actual_lectures_count'] ?> Lectures
                             </a>
                         </td>
                         <td>
-                            <a href="<?= ADMIN_URL ?>/courses/enrollments.php?course_id=<?= $c['id'] ?>" class="badge bg-success-subtle text-success border text-decoration-none">
+                            <a href="<?= ADMIN_URL ?>/courses/enrollments?course_id=<?= $c['id'] ?>" class="badge bg-success-subtle text-success border text-decoration-none">
                                 <i class="fa-solid fa-users me-1"></i> <?= (int)$c['enroll_count'] ?> Students
                             </a>
                         </td>
@@ -129,16 +127,16 @@ require_once __DIR__ . '/../includes/header.php';
                         </td>
                         <td class="text-end">
                             <div class="d-flex justify-content-end gap-1">
-                                <a href="<?= ADMIN_URL ?>/courses/enrollments.php?course_id=<?= $c['id'] ?>" class="btn btn-sm btn-outline-info" title="View Students Enrolled">
+                                <a href="<?= ADMIN_URL ?>/courses/enrollments?course_id=<?= $c['id'] ?>" class="btn btn-sm btn-outline-info" title="View Students Enrolled">
                                     <i class="fa-solid fa-user-graduate"></i>
                                 </a>
-                                <a href="<?= ADMIN_URL ?>/courses/modules.php?course_id=<?= $c['id'] ?>" class="btn btn-sm btn-outline-primary" title="Manage Modules & YouTube Lectures">
+                                <a href="<?= ADMIN_URL ?>/courses/modules?course_id=<?= $c['id'] ?>" class="btn btn-sm btn-outline-primary" title="Manage Modules & YouTube Lectures">
                                     <i class="fa-solid fa-list-check"></i>
                                 </a>
-                                <a href="<?= ADMIN_URL ?>/courses/edit.php?id=<?= $c['id'] ?>" class="btn btn-sm btn-outline-secondary" title="Edit Course Details">
+                                <a href="<?= ADMIN_URL ?>/courses/edit?id=<?= $c['id'] ?>" class="btn btn-sm btn-outline-secondary" title="Edit Course Details">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </a>
-                                <a href="<?= ADMIN_URL ?>/courses/index.php?action=delete&id=<?= $c['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-danger" title="Delete Course" onclick="return confirm('Delete course and all associated lectures?');">
+                                <a href="<?= ADMIN_URL ?>/courses/index?action=delete&id=<?= $c['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-danger" title="Delete Course" onclick="return confirm('Delete course and all associated lectures?');">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </a>
                             </div>

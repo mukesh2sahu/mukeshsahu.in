@@ -113,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $_SESSION['user_name'] = $name;
             set_flash('success', 'Your profile settings have been updated successfully.');
-            header('Location: ' . APP_URL . '/user/profile.php');
+            header('Location: ' . APP_URL . '/user/profile');
             exit;
 
         } catch (Exception $e) {
@@ -156,7 +156,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                 <?php endif; ?>
 
-                <form method="POST" action="<?= APP_URL ?>/user/profile.php" enctype="multipart/form-data" novalidate>
+                <form method="POST" action="<?= APP_URL ?>/user/profile" enctype="multipart/form-data" novalidate>
                     <?= csrf_field(); ?>
 
                     <!-- Avatar Section -->

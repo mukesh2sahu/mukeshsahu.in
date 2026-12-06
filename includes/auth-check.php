@@ -14,9 +14,9 @@ require_once __DIR__ . '/../config/app.php';
  */
 function require_login(?string $customRedirect = null): void {
     if (!is_logged_in()) {
-        $_SESSION['redirect_url'] = $customRedirect ?? ($_SERVER['REQUEST_URI'] ?? APP_URL . '/index.php');
+        $_SESSION['redirect_url'] = $customRedirect ?? ($_SERVER['REQUEST_URI'] ?? APP_URL . '/index');
         set_flash('warning', 'Please sign in or register to access this section.');
-        header('Location: ' . APP_URL . '/auth/login.php');
+        header('Location: ' . APP_URL . '/auth/login');
         exit;
     }
 
@@ -30,7 +30,7 @@ function require_login(?string $customRedirect = null): void {
         session_destroy();
         session_start();
         set_flash('danger', 'Your account has been deactivated or suspended. Please contact support.');
-        header('Location: ' . APP_URL . '/auth/login.php');
+        header('Location: ' . APP_URL . '/auth/login');
         exit;
     }
 }
@@ -40,15 +40,15 @@ function require_login(?string $customRedirect = null): void {
  */
 function require_admin(): void {
     if (!is_logged_in()) {
-        $_SESSION['redirect_url'] = $_SERVER['REQUEST_URI'] ?? ADMIN_URL . '/dashboard.php';
+        $_SESSION['redirect_url'] = $_SERVER['REQUEST_URI'] ?? ADMIN_URL . '/dashboard';
         set_flash('warning', 'Please log in with administrator credentials.');
-        header('Location: ' . APP_URL . '/auth/login.php');
+        header('Location: ' . APP_URL . '/auth/login');
         exit;
     }
 
     if (!is_admin()) {
         set_flash('danger', 'Access denied. You do not have administrator permissions.');
-        header('Location: ' . APP_URL . '/index.php');
+        header('Location: ' . APP_URL . '/index');
         exit;
     }
 }
@@ -61,7 +61,7 @@ function require_super_admin(): void {
 
     if (!is_super_admin()) {
         set_flash('danger', 'Access denied. Super Administrator role required for this action.');
-        header('Location: ' . ADMIN_URL . '/dashboard.php');
+        header('Location: ' . ADMIN_URL . '/dashboard');
         exit;
     }
 }
@@ -72,9 +72,9 @@ function require_super_admin(): void {
 function guest_only(): void {
     if (is_logged_in()) {
         if (is_admin()) {
-            header('Location: ' . ADMIN_URL . '/dashboard.php');
+            header('Location: ' . ADMIN_URL . '/dashboard');
         } else {
-            header('Location: ' . APP_URL . '/user/dashboard.php');
+            header('Location: ' . APP_URL . '/user/dashboard');
         }
         exit;
     }

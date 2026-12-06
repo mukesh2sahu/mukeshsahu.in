@@ -19,7 +19,7 @@ $db = get_db();
 
 if ($courseId <= 0) {
     set_flash('danger', 'Please choose a valid course.');
-    header('Location: ' . APP_URL . '/courses.php');
+    header('Location: ' . APP_URL . '/courses');
     exit;
 }
 
@@ -36,7 +36,7 @@ $course = $courseStmt->fetch();
 
 if (!$course) {
     set_flash('danger', 'Course not found.');
-    header('Location: ' . APP_URL . '/courses.php');
+    header('Location: ' . APP_URL . '/courses');
     exit;
 }
 
@@ -58,13 +58,13 @@ $modulesStmt = $db->prepare("SELECT * FROM course_modules WHERE course_id = :cid
 $modulesStmt->execute([':cid' => $courseId]);
 $modules = $modulesStmt->fetchAll();
 
-$allLecturesStmt = $db->prepare("SELECT * FROM course_lectures WHERE course_id = :cid ORDER BY order_index ASC");
+$allLecturesStmt = $db->prepare("SELECT * FROM course_lectures WHERE course_id = :cid AND approval_status = 'approved' ORDER BY order_index ASC");
 $allLecturesStmt->execute([':cid' => $courseId]);
 $allLectures = $allLecturesStmt->fetchAll();
 
 if (empty($allLectures)) {
-    set_flash('warning', 'No lectures have been added to this course yet.');
-    header('Location: ' . APP_URL . '/course-detail.php?id=' . $courseId);
+    set_flash('warning', 'No admin-approved lectures are available in this course yet.');
+    header('Location: ' . APP_URL . '/course-detail?id=' . $courseId);
     exit;
 }
 
@@ -133,12 +133,12 @@ require_once __DIR__ . '/includes/header.php';
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb small mb-0">
-                <li class="breadcrumb-item"><a href="<?= APP_URL ?>/courses.php" class="text-decoration-none">Courses</a></li>
-                <li class="breadcrumb-item"><a href="<?= APP_URL ?>/course-detail.php?id=<?= $course['id'] ?>" class="text-decoration-none"><?= e($course['title']) ?></a></li>
+                <li class="breadcrumb-item"><a href="<?= APP_URL ?>/courses" class="text-decoration-none">Courses</a></li>
+                <li class="breadcrumb-item"><a href="<?= APP_URL ?>/course-detail?id=<?= $course['id'] ?>" class="text-decoration-none"><?= e($course['title']) ?></a></li>
                 <li class="breadcrumb-item active text-truncate" style="max-width: 280px;" aria-current="page"><?= e($currentLecture['title']) ?></li>
             </ol>
         </nav>
-        <a href="<?= APP_URL ?>/user/my-courses.php" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1.5 fw-semibold">
+        <a href="<?= APP_URL ?>/user/my-courses" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1.5 fw-semibold">
             <i class="fa-solid fa-arrow-left"></i>
             <span>Back to My Courses</span>
         </a>
@@ -193,7 +193,7 @@ require_once __DIR__ . '/includes/header.php';
                     <!-- Balanced Navigation & Completion Controls -->
                     <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
                         <?php if ($prevLecture): ?>
-                            <a href="<?= APP_URL ?>/watch.php?course_id=<?= $courseId ?>&lecture_id=<?= $prevLecture['id'] ?>" class="btn btn-outline-secondary btn-sm px-3 py-2 d-inline-flex align-items-center gap-1.5 fw-semibold" title="Previous Lecture">
+                            <a href="<?= APP_URL ?>/watch?course_id=<?= $courseId ?>&lecture_id=<?= $prevLecture['id'] ?>" class="btn btn-outline-secondary btn-sm px-3 py-2 d-inline-flex align-items-center gap-1.5 fw-semibold" title="Previous Lecture">
                                 <i class="fa-solid fa-chevron-left small"></i>
                                 <span>Previous</span>
                             </a>
@@ -215,7 +215,7 @@ require_once __DIR__ . '/includes/header.php';
                         </button>
 
                         <?php if ($nextLecture): ?>
-                            <a href="<?= APP_URL ?>/watch.php?course_id=<?= $courseId ?>&lecture_id=<?= $nextLecture['id'] ?>" class="btn btn-primary-custom btn-sm px-3 py-2 d-inline-flex align-items-center gap-1.5 fw-semibold" title="Next Lecture">
+                            <a href="<?= APP_URL ?>/watch?course_id=<?= $courseId ?>&lecture_id=<?= $nextLecture['id'] ?>" class="btn btn-primary-custom btn-sm px-3 py-2 d-inline-flex align-items-center gap-1.5 fw-semibold" title="Next Lecture">
                                 <span>Next</span>
                                 <i class="fa-solid fa-chevron-right small"></i>
                             </a>
@@ -390,13 +390,16 @@ require_once __DIR__ . '/includes/header.php';
                                 <h6 class="fs-6 fw-bold text-dark mb-1">Mukesh Sahu</h6>
                                 <p class="text-muted small mb-2">Software Engineer & Full Stack Mentor &bull; Lead Instructor</p>
                                 <div class="d-flex flex-wrap gap-2">
-                                    <a href="<?= APP_URL ?>/contact.php" class="btn btn-sm btn-primary-custom py-1 px-3">
+                                    <a href="<?= APP_URL ?>/contact" class="btn btn-sm btn-primary-custom py-1 px-3">
                                         <i class="fa-solid fa-envelope me-1"></i> Ask a Question
                                     </a>
-                                    <a href="https://linkedin.com/in/mukesh-sahu" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-1 px-2.5">
+                                    <a href="<?= e(get_setting('social_youtube', 'https://www.youtube.com/@engineermukeshsahu')) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger py-1 px-2.5">
+                                        <i class="fa-brands fa-youtube text-danger"></i> YouTube
+                                    </a>
+                                    <a href="<?= e(get_setting('social_linkedin', 'https://www.linkedin.com/in/mukesh-sahu-48309a163/')) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-1 px-2.5">
                                         <i class="fa-brands fa-linkedin text-primary"></i> LinkedIn
                                     </a>
-                                    <a href="https://github.com/mukeshsahu" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-1 px-2.5">
+                                    <a href="<?= e(get_setting('social_github', 'https://github.com/mukesh2sahu')) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-1 px-2.5">
                                         <i class="fa-brands fa-github text-dark"></i> GitHub
                                     </a>
                                 </div>
@@ -458,6 +461,7 @@ require_once __DIR__ . '/includes/header.php';
                         $modLecs = array_filter($allLectures, function ($l) use ($mod) {
                             return (int)$l['module_id'] === (int)$mod['id'];
                         });
+                        if (empty($modLecs)) continue;
                         $isOpen = false;
                         foreach ($modLecs as $ml) {
                             if ((int)$ml['id'] === $lectureId) {
@@ -479,7 +483,7 @@ require_once __DIR__ . '/includes/header.php';
                                             $isThisLecActive = (int)$lec['id'] === $lectureId;
                                             $isThisLecDone = in_array((int)$lec['id'], $completedLectureIds);
                                         ?>
-                                            <a href="<?= APP_URL ?>/watch.php?course_id=<?= $courseId ?>&lecture_id=<?= $lec['id'] ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 <?= $isThisLecActive ? 'active-lecture' : '' ?>">
+                                            <a href="<?= APP_URL ?>/watch?course_id=<?= $courseId ?>&lecture_id=<?= $lec['id'] ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3 <?= $isThisLecActive ? 'active-lecture' : '' ?>">
                                                 <div class="d-flex align-items-center text-truncate pe-2">
                                                     <i id="lecture-icon-<?= $lec['id'] ?>" class="<?= $isThisLecDone ? 'fa-solid fa-circle-check text-success' : ($isThisLecActive ? 'fa-solid fa-play text-primary' : 'fa-regular fa-circle-play text-muted') ?> me-2"></i>
                                                     <span class="small text-truncate"><?= e($lec['title']) ?></span>

@@ -27,7 +27,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete') {
     } else {
         set_flash('danger', 'Invalid security token.');
     }
-    header('Location: ' . ADMIN_URL . '/jobs/index.php');
+    header('Location: ' . ADMIN_URL . '/jobs/index');
     exit;
 }
 
@@ -42,7 +42,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'toggle_featured') {
         log_activity('Toggle Featured Job', 'jobs', 'Toggled featured state for job #' . $jobId);
         set_flash('success', 'Job featured state updated.');
     }
-    header('Location: ' . ADMIN_URL . '/jobs/index.php');
+    header('Location: ' . ADMIN_URL . '/jobs/index');
     exit;
 }
 
@@ -58,7 +58,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'toggle_status') {
         log_activity('Update Job Status', 'jobs', "Changed status of job #$jobId to $status");
         set_flash('success', "Job status updated to $status.");
     }
-    header('Location: ' . ADMIN_URL . '/jobs/index.php');
+    header('Location: ' . ADMIN_URL . '/jobs/index');
     exit;
 }
 
@@ -84,10 +84,10 @@ require_once __DIR__ . '/../includes/header.php';
             <p class="text-muted small mb-0">Total <?= count($jobs) ?> IT positions published or drafted</p>
         </div>
         <div class="d-flex gap-2">
-            <a href="<?= ADMIN_URL ?>/jobs/categories.php" class="btn btn-outline-secondary btn-sm">
+            <a href="<?= ADMIN_URL ?>/jobs/categories" class="btn btn-outline-secondary btn-sm">
                 <i class="fa-solid fa-tags me-1"></i> Job Categories
             </a>
-            <a href="<?= ADMIN_URL ?>/jobs/add.php" class="btn btn-primary-custom btn-sm">
+            <a href="<?= ADMIN_URL ?>/jobs/add" class="btn btn-primary-custom btn-sm">
                 <i class="fa-solid fa-plus me-1"></i> Add New Job
             </a>
         </div>
@@ -115,7 +115,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <td class="fw-bold text-muted"><?= $j['id'] ?></td>
                         <td>
                             <div class="fw-bold text-dark">
-                                <a href="<?= APP_URL ?>/job-detail.php?id=<?= $j['id'] ?>" target="_blank" class="text-dark hover-primary">
+                                <a href="<?= APP_URL ?>/job-detail?id=<?= $j['id'] ?>" target="_blank" class="text-dark hover-primary">
                                     <?= e($j['title']) ?>
                                 </a>
                             </div>
@@ -143,7 +143,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <?php endif; ?>
                         </td>
                         <td>
-                            <a href="<?= ADMIN_URL ?>/jobs/index.php?action=toggle_featured&id=<?= $j['id'] ?>&token=<?= csrf_token() ?>" class="text-decoration-none">
+                            <a href="<?= ADMIN_URL ?>/jobs/index?action=toggle_featured&id=<?= $j['id'] ?>&token=<?= csrf_token() ?>" class="text-decoration-none">
                                 <?php if ($j['is_featured']): ?>
                                     <i class="fa-solid fa-star text-warning fs-5" title="Featured (Click to unfeature)"></i>
                                 <?php else: ?>
@@ -164,24 +164,24 @@ require_once __DIR__ . '/../includes/header.php';
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm small">
                                     <li>
-                                        <a class="dropdown-item" href="<?= ADMIN_URL ?>/jobs/edit.php?id=<?= $j['id'] ?>">
+                                        <a class="dropdown-item" href="<?= ADMIN_URL ?>/jobs/edit?id=<?= $j['id'] ?>">
                                             <i class="fa-solid fa-pen-to-square me-2 text-primary"></i> Edit Job
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="<?= APP_URL ?>/job-detail.php?id=<?= $j['id'] ?>" target="_blank">
+                                        <a class="dropdown-item" href="<?= APP_URL ?>/job-detail?id=<?= $j['id'] ?>" target="_blank">
                                             <i class="fa-solid fa-eye me-2 text-info"></i> View Live
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <a class="dropdown-item" href="<?= ADMIN_URL ?>/jobs/index.php?action=toggle_status&status=<?= $j['status'] === 'published' ? 'draft' : 'published' ?>&id=<?= $j['id'] ?>&token=<?= csrf_token() ?>">
+                                        <a class="dropdown-item" href="<?= ADMIN_URL ?>/jobs/index?action=toggle_status&status=<?= $j['status'] === 'published' ? 'draft' : 'published' ?>&id=<?= $j['id'] ?>&token=<?= csrf_token() ?>">
                                             <i class="fa-solid fa-power-off me-2 text-secondary"></i> Set as <?= $j['status'] === 'published' ? 'Draft' : 'Published' ?>
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <a class="dropdown-item text-danger" href="<?= ADMIN_URL ?>/jobs/index.php?action=delete&id=<?= $j['id'] ?>&token=<?= csrf_token() ?>" onclick="return confirm('Delete this job listing permanently?');">
+                                        <a class="dropdown-item text-danger" href="<?= ADMIN_URL ?>/jobs/index?action=delete&id=<?= $j['id'] ?>&token=<?= csrf_token() ?>" onclick="return confirm('Delete this job listing permanently?');">
                                             <i class="fa-solid fa-trash-can me-2"></i> Delete Job
                                         </a>
                                     </li>

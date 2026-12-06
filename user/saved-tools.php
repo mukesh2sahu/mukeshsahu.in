@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $del = $db->prepare("DELETE FROM saved_ai_tools WHERE user_id = :uid AND tool_id = :tid");
         $del->execute([':uid' => $userId, ':tid' => $toolId]);
         set_flash('info', 'AI Tool removed from your favorites.');
-        header('Location: ' . APP_URL . '/user/saved-tools.php');
+        header('Location: ' . APP_URL . '/user/saved-tools');
         exit;
     }
 }
@@ -58,7 +58,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <h3 class="fs-4 fw-bold mb-1">Favorite AI Tools</h3>
                         <p class="text-muted small mb-0">Your bookmarked artificial intelligence platforms and assistants</p>
                     </div>
-                    <a href="<?= APP_URL ?>/ai-tools.php" class="btn btn-purple-custom btn-sm">
+                    <a href="<?= APP_URL ?>/ai-tools" class="btn btn-purple-custom btn-sm">
                         <i class="fa-solid fa-robot me-1"></i> Discover AI Tools
                     </a>
                 </div>
@@ -74,7 +74,7 @@ require_once __DIR__ . '/../includes/header.php';
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
                                             <span class="badge bg-white text-dark border"><?= e($tool['pricing_type']) ?></span>
-                                            <form method="POST" action="<?= APP_URL ?>/user/saved-tools.php" class="d-inline" onsubmit="return confirm('Remove this tool from favorites?');">
+                                            <form method="POST" action="<?= APP_URL ?>/user/saved-tools" class="d-inline" onsubmit="return confirm('Remove this tool from favorites?');">
                                                 <?= csrf_field(); ?>
                                                 <input type="hidden" name="action" value="remove">
                                                 <input type="hidden" name="tool_id" value="<?= $tool['id'] ?>">
@@ -86,7 +86,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     </div>
 
                                     <h5 class="fs-6 fw-bold mb-1">
-                                        <a href="<?= APP_URL ?>/ai-tools.php?id=<?= $tool['id'] ?>" class="text-dark hover-primary">
+                                        <a href="<?= APP_URL ?>/ai-tools?id=<?= $tool['id'] ?>" class="text-dark hover-primary">
                                             <?= e($tool['name']) ?>
                                         </a>
                                     </h5>
@@ -116,7 +116,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <p class="text-muted small mb-4" style="max-width: 450px; margin: 0 auto;">
                             Browse the AI directory and bookmark ChatGPT, Claude, GitHub Copilot, Cursor, and other tools.
                         </p>
-                        <a href="<?= APP_URL ?>/ai-tools.php" class="btn btn-purple-custom">
+                        <a href="<?= APP_URL ?>/ai-tools" class="btn btn-purple-custom">
                             <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Discover AI Tools
                         </a>
                     </div>

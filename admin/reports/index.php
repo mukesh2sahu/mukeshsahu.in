@@ -57,7 +57,7 @@ $msgUnread = (int)$db->query("SELECT COUNT(*) FROM contact_messages WHERE is_rea
                     <h5 class="fs-6 fw-bold text-dark mb-0"><i class="fa-solid fa-users text-primary me-2"></i> User Registration Report</h5>
                     <span class="small text-muted">Role breakdown</span>
                 </div>
-                <a href="<?= ADMIN_URL ?>/reports/export.php?type=users" class="btn btn-outline-primary btn-sm">
+                <a href="<?= ADMIN_URL ?>/reports/export?type=users" class="btn btn-outline-primary btn-sm">
                     <i class="fa-solid fa-file-csv me-1"></i> Export Users CSV
                 </a>
             </div>
@@ -89,7 +89,7 @@ $msgUnread = (int)$db->query("SELECT COUNT(*) FROM contact_messages WHERE is_rea
                     <h5 class="fs-6 fw-bold text-dark mb-0"><i class="fa-solid fa-briefcase text-success me-2"></i> IT Job Posting Report</h5>
                     <span class="small text-muted">Category and remote distribution</span>
                 </div>
-                <a href="<?= ADMIN_URL ?>/reports/export.php?type=jobs" class="btn btn-outline-success btn-sm">
+                <a href="<?= ADMIN_URL ?>/reports/export?type=jobs" class="btn btn-outline-success btn-sm">
                     <i class="fa-solid fa-file-csv me-1"></i> Export Jobs CSV
                 </a>
             </div>
@@ -126,10 +126,10 @@ $msgUnread = (int)$db->query("SELECT COUNT(*) FROM contact_messages WHERE is_rea
                     <span class="small text-muted">Student enrollment velocity</span>
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="<?= ADMIN_URL ?>/courses/enrollments.php" class="btn btn-outline-primary btn-sm">
+                    <a href="<?= ADMIN_URL ?>/courses/enrollments" class="btn btn-outline-primary btn-sm">
                         <i class="fa-solid fa-users me-1"></i> View Enrollments
                     </a>
-                    <a href="<?= ADMIN_URL ?>/reports/export.php?type=enrollments" class="btn btn-outline-custom btn-sm">
+                    <a href="<?= ADMIN_URL ?>/reports/export?type=enrollments" class="btn btn-outline-custom btn-sm">
                         <i class="fa-solid fa-file-csv me-1"></i> Export CSV
                     </a>
                 </div>
@@ -149,12 +149,12 @@ $msgUnread = (int)$db->query("SELECT COUNT(*) FROM contact_messages WHERE is_rea
                         <?php foreach ($courseStats as $cs): ?>
                             <tr>
                                 <td>
-                                    <a href="<?= ADMIN_URL ?>/courses/enrollments.php?course_id=<?= $cs['id'] ?>" class="text-dark fw-semibold text-decoration-none hover-primary">
+                                    <a href="<?= ADMIN_URL ?>/courses/enrollments?course_id=<?= $cs['id'] ?>" class="text-dark fw-semibold text-decoration-none hover-primary">
                                         <?= e($cs['title']) ?>
                                     </a>
                                 </td>
                                 <td class="text-center">
-                                    <a href="<?= ADMIN_URL ?>/courses/enrollments.php?course_id=<?= $cs['id'] ?>" class="badge bg-primary-subtle text-primary border text-decoration-none">
+                                    <a href="<?= ADMIN_URL ?>/courses/enrollments?course_id=<?= $cs['id'] ?>" class="badge bg-primary-subtle text-primary border text-decoration-none">
                                         <?= (int)$cs['enrollments'] ?> Students
                                     </a>
                                 </td>
@@ -176,7 +176,7 @@ $msgUnread = (int)$db->query("SELECT COUNT(*) FROM contact_messages WHERE is_rea
                     <h5 class="fs-6 fw-bold text-dark mb-0"><i class="fa-solid fa-envelope text-danger me-2"></i> Contact Inquiries</h5>
                     <span class="small text-muted">Message volume</span>
                 </div>
-                <a href="<?= ADMIN_URL ?>/reports/export.php?type=contacts" class="btn btn-outline-danger btn-sm">
+                <a href="<?= ADMIN_URL ?>/reports/export?type=contacts" class="btn btn-outline-danger btn-sm">
                     <i class="fa-solid fa-file-csv me-1"></i> Export CSV
                 </a>
             </div>
@@ -192,7 +192,7 @@ $msgUnread = (int)$db->query("SELECT COUNT(*) FROM contact_messages WHERE is_rea
                 </div>
             </div>
 
-            <a href="<?= ADMIN_URL ?>/contacts/index.php" class="btn btn-outline-secondary w-100 btn-sm">
+            <a href="<?= ADMIN_URL ?>/contacts/index" class="btn btn-outline-secondary w-100 btn-sm">
                 Open Contact Inbox &rarr;
             </a>
         </div>

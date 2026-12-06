@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         log_activity('Add AI Tool', 'ai_tools', "Added AI tool '$name' (#$newId)");
         set_flash('success', "AI tool '$name' added to directory.");
-        header('Location: ' . ADMIN_URL . '/ai-tools/index.php');
+        header('Location: ' . ADMIN_URL . '/ai-tools/index');
         exit;
     }
 }
@@ -100,7 +100,7 @@ require_once __DIR__ . '/../includes/header.php';
             <h4 class="fs-5 fw-bold text-dark mb-0">Add New AI Platform</h4>
             <span class="text-muted small">Curate a new artificial intelligence tool for members</span>
         </div>
-        <a href="<?= ADMIN_URL ?>/ai-tools/index.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= ADMIN_URL ?>/ai-tools/index" class="btn btn-outline-secondary btn-sm">
             &larr; Back to AI Directory
         </a>
     </div>
@@ -117,7 +117,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= ADMIN_URL ?>/ai-tools/add.php" novalidate>
+    <form method="POST" action="<?= ADMIN_URL ?>/ai-tools/add" novalidate>
         <?= csrf_field(); ?>
 
         <div class="row g-3 mb-3">
@@ -186,7 +186,7 @@ require_once __DIR__ . '/../includes/header.php';
             <button type="submit" class="btn btn-purple-custom px-4 py-2">
                 <i class="fa-solid fa-plus me-2"></i> Save AI Tool
             </button>
-            <a href="<?= ADMIN_URL ?>/ai-tools/index.php" class="btn btn-outline-secondary px-4 py-2">
+            <a href="<?= ADMIN_URL ?>/ai-tools/index" class="btn btn-outline-secondary px-4 py-2">
                 Cancel
             </a>
         </div>

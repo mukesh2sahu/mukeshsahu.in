@@ -27,7 +27,7 @@ $tool = $stmt->fetch();
 
 if (!$tool) {
     set_flash('danger', 'AI Tool not found or inactive.');
-    header('Location: ' . APP_URL . '/ai-tools.php');
+    header('Location: ' . APP_URL . '/ai-tools');
     exit;
 }
 
@@ -54,9 +54,9 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-2">
         <ol class="breadcrumb small mb-0">
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/index.php">Home</a></li>
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/ai-tools.php">AI Tools</a></li>
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/ai-tools.php?category=<?= e($tool['category_slug']) ?>"><?= e($tool['category_name']) ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/index">Home</a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/ai-tools">AI Tools</a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/ai-tools?category=<?= e($tool['category_slug']) ?>"><?= e($tool['category_name']) ?></a></li>
             <li class="breadcrumb-item active" aria-current="page"><?= e($tool['name']) ?></li>
         </ol>
     </nav>
@@ -148,7 +148,7 @@ require_once __DIR__ . '/includes/header.php';
                             <div class="p-2 px-3 bg-light rounded-2 border">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <h6 class="fw-bold mb-0 small">
-                                        <a href="<?= APP_URL ?>/ai-tool-detail.php?id=<?= $rel['id'] ?>" class="text-dark hover-primary">
+                                        <a href="<?= APP_URL ?>/ai-tool-detail?id=<?= $rel['id'] ?>" class="text-dark hover-primary">
                                             <?= e($rel['name']) ?>
                                         </a>
                                     </h6>

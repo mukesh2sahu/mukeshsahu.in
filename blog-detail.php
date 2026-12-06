@@ -40,7 +40,7 @@ $blog = $stmt->fetch();
 
 if (!$blog) {
     set_flash('danger', 'The requested article could not be found.');
-    header('Location: ' . APP_URL . '/blogs.php');
+    header('Location: ' . APP_URL . '/blogs');
     exit;
 }
 
@@ -82,7 +82,7 @@ if (!empty($blog['featured_image']) && file_exists(APP_ROOT . '/assets/uploads/b
     $blogImg = ASSETS_URL . '/uploads/blogs/' . e($blog['featured_image']);
 }
 
-$currentUrl = urlencode(APP_URL . '/blog-detail.php?slug=' . $blog['slug']);
+$currentUrl = urlencode(APP_URL . '/blog-detail?slug=' . $blog['slug']);
 $shareTitle = urlencode($blog['title']);
 
 require_once __DIR__ . '/includes/header.php';
@@ -92,9 +92,9 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb small">
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/index.php">Home</a></li>
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/blogs.php">Tech Blogs</a></li>
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/blogs.php?category=<?= e($blog['category_slug']) ?>"><?= e($blog['category_name']) ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/index">Home</a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/blogs">Tech Blogs</a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/blogs?category=<?= e($blog['category_slug']) ?>"><?= e($blog['category_name']) ?></a></li>
             <li class="breadcrumb-item active" aria-current="page"><?= e($blog['title']) ?></li>
         </ol>
     </nav>
@@ -136,7 +136,7 @@ require_once __DIR__ . '/includes/header.php';
                         <h6 class="fw-bold text-dark small mb-2"><i class="fa-solid fa-tags me-1 text-primary"></i> Article Topics:</h6>
                         <div class="d-flex flex-wrap gap-2">
                             <?php foreach ($tags as $t): ?>
-                                <a href="<?= APP_URL ?>/blogs.php?tag=<?= e($t['slug']) ?>" class="badge bg-light text-dark border px-3 py-2 rounded-pill hover-primary">
+                                <a href="<?= APP_URL ?>/blogs?tag=<?= e($t['slug']) ?>" class="badge bg-light text-dark border px-3 py-2 rounded-pill hover-primary">
                                     #<?= e($t['name']) ?>
                                 </a>
                             <?php endforeach; ?>
@@ -172,7 +172,7 @@ require_once __DIR__ . '/includes/header.php';
                 <p class="text-muted small mb-3">
                     Writing about full-stack engineering, database scalability with PDO, and building autonomous agentic systems.
                 </p>
-                <a href="<?= APP_URL ?>/about.php" class="btn btn-sm btn-outline-custom">
+                <a href="<?= APP_URL ?>/about" class="btn btn-sm btn-outline-custom">
                     About Mukesh <i class="fa-solid fa-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -185,7 +185,7 @@ require_once __DIR__ . '/includes/header.php';
                         <?php foreach ($relatedBlogs as $rel): ?>
                             <div class="p-3 bg-light rounded-3 border">
                                 <h6 class="fw-bold mb-1 fs-6">
-                                    <a href="<?= APP_URL ?>/blog-detail.php?slug=<?= e($rel['slug']) ?>" class="text-dark hover-primary">
+                                    <a href="<?= APP_URL ?>/blog-detail?slug=<?= e($rel['slug']) ?>" class="text-dark hover-primary">
                                         <?= e($rel['title']) ?>
                                     </a>
                                 </h6>

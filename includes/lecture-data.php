@@ -17,8 +17,8 @@ function get_lecture_rich_content(array $lecture, array $course, ?array $module)
     $courseCategory = (string)($course['category_name'] ?? '');
 
     // Default repository and community URLs
-    $githubUrl = 'https://github.com/mukeshsahu';
-    $communityUrl = APP_URL . '/contact.php';
+    $githubUrl = function_exists('get_setting') ? get_setting('social_github', 'https://github.com/mukesh2sahu') : 'https://github.com/mukesh2sahu';
+    $communityUrl = APP_URL . '/contact';
 
     // Tailored library of rich metadata by lecture ID
     $library = [

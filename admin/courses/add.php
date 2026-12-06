@@ -103,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         log_activity('Add Course', 'courses', "Created course '$title' (#$newCourseId)");
         set_flash('success', "Course '$title' created! Now add your first module and YouTube video lectures.");
-        header('Location: ' . ADMIN_URL . '/courses/modules.php?course_id=' . $newCourseId);
+        header('Location: ' . ADMIN_URL . '/courses/modules?course_id=' . $newCourseId);
         exit;
     }
 }
@@ -119,7 +119,7 @@ require_once __DIR__ . '/../includes/header.php';
             <h4 class="fs-5 fw-bold text-dark mb-0">Create New Course</h4>
             <span class="text-muted small">Set up course details before adding video modules</span>
         </div>
-        <a href="<?= ADMIN_URL ?>/courses/index.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= ADMIN_URL ?>/courses/index" class="btn btn-outline-secondary btn-sm">
             &larr; Back to Courses
         </a>
     </div>
@@ -136,7 +136,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= ADMIN_URL ?>/courses/add.php" enctype="multipart/form-data" novalidate>
+    <form method="POST" action="<?= ADMIN_URL ?>/courses/add" enctype="multipart/form-data" novalidate>
         <?= csrf_field(); ?>
 
         <div class="row g-3 mb-3">

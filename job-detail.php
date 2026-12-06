@@ -27,7 +27,7 @@ $job = $stmt->fetch();
 
 if (!$job) {
     set_flash('danger', 'The requested job posting could not be found or has expired.');
-    header('Location: ' . APP_URL . '/jobs.php');
+    header('Location: ' . APP_URL . '/jobs');
     exit;
 }
 
@@ -58,9 +58,9 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb small">
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/index.php">Home</a></li>
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/jobs.php">IT Jobs</a></li>
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/jobs.php?category=<?= e($job['category_slug']) ?>"><?= e($job['category_name']) ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/index">Home</a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/jobs">IT Jobs</a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/jobs?category=<?= e($job['category_slug']) ?>"><?= e($job['category_name']) ?></a></li>
             <li class="breadcrumb-item active" aria-current="page"><?= e($job['title']) ?></li>
         </ol>
     </nav>
@@ -191,7 +191,7 @@ require_once __DIR__ . '/includes/header.php';
                         <?php foreach ($relatedJobs as $rel): ?>
                             <div class="p-3 bg-light rounded-3 border">
                                 <h6 class="fw-bold mb-1 fs-6">
-                                    <a href="<?= APP_URL ?>/job-detail.php?id=<?= $rel['id'] ?>" class="text-dark hover-primary">
+                                    <a href="<?= APP_URL ?>/job-detail?id=<?= $rel['id'] ?>" class="text-dark hover-primary">
                                         <?= e($rel['title']) ?>
                                     </a>
                                 </h6>

@@ -14,7 +14,7 @@ require_login();
 
 // Route to detail page if ID parameter is provided
 if (!empty($_GET['id'])) {
-    header('Location: ' . APP_URL . '/job-detail.php?id=' . (int)$_GET['id']);
+    header('Location: ' . APP_URL . '/job-detail?id=' . (int)$_GET['id']);
     exit;
 }
 
@@ -105,7 +105,7 @@ require_once __DIR__ . '/includes/header.php';
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-                <a href="<?= APP_URL ?>/user/saved-jobs.php" class="btn btn-outline-light">
+                <a href="<?= APP_URL ?>/user/saved-jobs" class="btn btn-outline-light">
                     <i class="fa-solid fa-bookmark me-1"></i> View Saved Jobs
                 </a>
             </div>
@@ -114,7 +114,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Filter & Search Bar -->
     <div class="custom-card p-4 mb-4">
-        <form method="GET" action="<?= APP_URL ?>/jobs.php" class="row g-3 align-items-end">
+        <form method="GET" action="<?= APP_URL ?>/jobs" class="row g-3 align-items-end">
             <!-- Keyword search -->
             <div class="col-lg-4 col-md-6">
                 <label for="search" class="form-label small fw-semibold text-secondary">Search Keyword</label>
@@ -166,7 +166,7 @@ require_once __DIR__ . '/includes/header.php';
                     <i class="fa-solid fa-filter"></i>
                 </button>
                 <?php if ($search || $categorySlug || $workMode || $experience): ?>
-                    <a href="<?= APP_URL ?>/jobs.php" class="btn btn-outline-secondary" title="Reset Filters">
+                    <a href="<?= APP_URL ?>/jobs" class="btn btn-outline-secondary" title="Reset Filters">
                         <i class="fa-solid fa-rotate-left"></i>
                     </a>
                 <?php endif; ?>
@@ -176,11 +176,11 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Category Pills Bar -->
     <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom overflow-auto">
-        <a href="<?= APP_URL ?>/jobs.php" class="btn btn-sm <?= empty($categorySlug) ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
+        <a href="<?= APP_URL ?>/jobs" class="btn btn-sm <?= empty($categorySlug) ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
             All (<?= $totalJobs ?>)
         </a>
         <?php foreach ($categories as $cat): ?>
-            <a href="<?= APP_URL ?>/jobs.php?category=<?= e($cat['slug']) ?>" class="btn btn-sm <?= $categorySlug === $cat['slug'] ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
+            <a href="<?= APP_URL ?>/jobs?category=<?= e($cat['slug']) ?>" class="btn btn-sm <?= $categorySlug === $cat['slug'] ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
                 <i class="fa-solid <?= e($cat['icon']) ?> me-1"></i> <?= e($cat['name']) ?>
             </a>
         <?php endforeach; ?>
@@ -214,7 +214,7 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
 
                         <h4 class="job-title">
-                            <a href="<?= APP_URL ?>/job-detail.php?id=<?= $job['id'] ?>" class="text-dark hover-primary">
+                            <a href="<?= APP_URL ?>/job-detail?id=<?= $job['id'] ?>" class="text-dark hover-primary">
                                 <?= e($job['title']) ?>
                             </a>
                         </h4>
@@ -241,7 +241,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <i class="fa-regular fa-clock me-1"></i> <?= time_ago($job['created_at']) ?>
                             </span>
                             <div class="d-flex gap-2">
-                                <a href="<?= APP_URL ?>/job-detail.php?id=<?= $job['id'] ?>" class="btn btn-sm btn-outline-custom">
+                                <a href="<?= APP_URL ?>/job-detail?id=<?= $job['id'] ?>" class="btn btn-sm btn-outline-custom">
                                     Details
                                 </a>
                                 <a href="<?= e($job['application_link']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary-custom">
@@ -290,7 +290,7 @@ require_once __DIR__ . '/includes/header.php';
             <p class="text-muted small mb-4" style="max-width: 450px; margin: 0 auto;">
                 Try adjusting your search keywords, clearing selected category filters, or checking back soon.
             </p>
-            <a href="<?= APP_URL ?>/jobs.php" class="btn btn-outline-custom">
+            <a href="<?= APP_URL ?>/jobs" class="btn btn-outline-custom">
                 <i class="fa-solid fa-rotate-left me-1"></i> Reset All Filters
             </a>
         </div>

@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':expires' => $expiresAt
             ]);
 
-            $resetUrl = APP_URL . '/auth/reset-password.php?token=' . $resetToken;
+            $resetUrl = APP_URL . '/auth/reset-password?token=' . $resetToken;
             $successMessage = 'A password reset link has been generated. For local/development environments, click the button below to proceed to the password reset form.';
         } else {
             // Ambiguous message for security
@@ -103,7 +103,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <?php endif; ?>
 
                 <?php if (!$resetUrl): ?>
-                    <form method="POST" action="<?= APP_URL ?>/auth/forgot-password.php" novalidate>
+                    <form method="POST" action="<?= APP_URL ?>/auth/forgot-password" novalidate>
                         <?= csrf_field(); ?>
 
                         <div class="mb-4">
@@ -122,7 +122,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="text-center mt-4 pt-3 border-top small text-secondary">
                     Remember your password? 
-                    <a href="<?= APP_URL ?>/auth/login.php" class="fw-bold text-primary">Back to Sign In</a>
+                    <a href="<?= APP_URL ?>/auth/login" class="fw-bold text-primary">Back to Sign In</a>
                 </div>
             </div>
         </div>

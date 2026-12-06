@@ -33,7 +33,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete') {
             set_flash('success', 'Job category removed successfully.');
         }
     }
-    header('Location: ' . ADMIN_URL . '/jobs/categories.php');
+    header('Location: ' . ADMIN_URL . '/jobs/categories');
     exit;
 }
 
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
             log_activity('Add Job Category', 'jobs', "Added category $name");
             set_flash('success', "Category '$name' added successfully.");
-            header('Location: ' . ADMIN_URL . '/jobs/categories.php');
+            header('Location: ' . ADMIN_URL . '/jobs/categories');
             exit;
         }
     }
@@ -97,7 +97,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <h4 class="fs-5 fw-bold text-dark mb-0">Job Categories</h4>
                     <span class="text-muted small">Organize tech roles and filters</span>
                 </div>
-                <a href="<?= ADMIN_URL ?>/jobs/index.php" class="btn btn-outline-secondary btn-sm">
+                <a href="<?= ADMIN_URL ?>/jobs/index" class="btn btn-outline-secondary btn-sm">
                     &larr; Back to Jobs
                 </a>
             </div>
@@ -131,7 +131,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 </td>
                                 <td class="text-end">
                                     <?php if ((int)$c['job_count'] === 0): ?>
-                                        <a href="<?= ADMIN_URL ?>/jobs/categories.php?action=delete&id=<?= $c['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this unused category?');">
+                                        <a href="<?= ADMIN_URL ?>/jobs/categories?action=delete&id=<?= $c['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this unused category?');">
                                             <i class="fa-solid fa-trash-can"></i>
                                         </a>
                                     <?php else: ?>
@@ -163,7 +163,7 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
             <?php endif; ?>
 
-            <form method="POST" action="<?= ADMIN_URL ?>/jobs/categories.php" novalidate>
+            <form method="POST" action="<?= ADMIN_URL ?>/jobs/categories" novalidate>
                 <?= csrf_field(); ?>
 
                 <div class="mb-3">

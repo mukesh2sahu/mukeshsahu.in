@@ -18,11 +18,12 @@ $db = get_db();
 // Fetch all enrolled courses
 $stmt = $db->prepare("
     SELECT e.*, c.title, c.slug, c.thumbnail, c.instructor_name, c.duration, c.total_lectures, c.skill_level, cat.name AS category_name,
-           (SELECT cl.id FROM course_lectures cl WHERE cl.course_id = c.id ORDER BY cl.order_index ASC LIMIT 1) AS first_lecture_id
+           (SELECT cl.id FROM course_lectures cl WHERE cl.course_id = c.id AND cl.approval_status = 'approved' ORDER BY cl.order_index ASC LIMIT 1) AS first_lecture_id
     FROM course_enrollments e
     JOIN courses c ON e.course_id = c.id
     JOIN course_categories cat ON c.category_id = cat.id
     WHERE e.user_id = :uid
+      AND EXISTS (SELECT 1 FROM course_lectures cl WHERE cl.course_id = c.id AND cl.approval_status = 'approved')
     ORDER BY e.last_accessed_at DESC
 ");
 $stmt->execute([':uid' => $userId]);
@@ -46,7 +47,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <h3 class="fs-4 fw-bold mb-1">My Enrolled Courses</h3>
                         <p class="text-muted small mb-0">Track your video progress and continue watching lectures</p>
                     </div>
-                    <a href="<?= APP_URL ?>/courses.php" class="btn btn-outline-custom btn-sm">
+                    <a href="<?= APP_URL ?>/courses" class="btn btn-outline-custom btn-sm">
                         <i class="fa-solid fa-plus me-1"></i> Explore More Courses
                     </a>
                 </div>
@@ -61,12 +62,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <div class="col-md-6">
                                 <div class="custom-card h-100">
                                     <div class="course-thumb-wrapper">
-                                        <?php 
-                                            $thumbUrl = !empty($course['thumbnail']) && file_exists(APP_ROOT . '/assets/uploads/thumbnails/' . $course['thumbnail'])
-                                                ? ASSETS_URL . '/uploads/thumbnails/' . e($course['thumbnail'])
-                                                : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop&q=80';
-                                        ?>
-                                        <img src="<?= $thumbUrl ?>" alt="<?= e($course['title']) ?>" class="course-thumb-img">
+                                        <img src="<?= e(get_course_thumbnail_url($course['thumbnail'] ?? null)) ?>" alt="<?= e($course['title']) ?>" class="course-thumb-img">
                                         <span class="course-duration-badge">
                                             <i class="fa-regular fa-clock me-1"></i> <?= e($course['duration']) ?>
                                         </span>
@@ -107,7 +103,7 @@ require_once __DIR__ . '/../includes/header.php';
                                             <span class="small text-muted">
                                                 Last viewed: <?= time_ago($course['last_accessed_at']) ?>
                                             </span>
-                                            <a href="<?= APP_URL ?>/watch.php?course_id=<?= $course['course_id'] ?><?= $targetLectureId ? '&lecture_id=' . $targetLectureId : '' ?>" class="btn btn-sm btn-primary-custom">
+                                            <a href="<?= APP_URL ?>/watch?course_id=<?= $course['course_id'] ?><?= $targetLectureId ? '&lecture_id=' . $targetLectureId : '' ?>" class="btn btn-sm btn-primary-custom">
                                                 <?= $perc > 0 ? 'Continue' : 'Start' ?> <i class="fa-solid fa-play ms-1"></i>
                                             </a>
                                         </div>
@@ -125,7 +121,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <p class="text-muted small mb-4" style="max-width: 450px; margin: 0 auto;">
                             Browse our course library to enroll in Core PHP, Python, Modern React, and Autonomous AI Agent masterclasses.
                         </p>
-                        <a href="<?= APP_URL ?>/courses.php" class="btn btn-primary-custom">
+                        <a href="<?= APP_URL ?>/courses" class="btn btn-primary-custom">
                             <i class="fa-solid fa-compass me-2"></i> Browse Courses Catalog
                         </a>
                     </div>

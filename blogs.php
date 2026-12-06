@@ -94,7 +94,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Filter & Search Bar -->
     <div class="custom-card p-4 mb-4">
-        <form method="GET" action="<?= APP_URL ?>/blogs.php" class="row g-3 align-items-end">
+        <form method="GET" action="<?= APP_URL ?>/blogs" class="row g-3 align-items-end">
             <div class="col-lg-7 col-md-6">
                 <label for="search" class="form-label small fw-semibold text-secondary">Search Articles</label>
                 <div class="input-group">
@@ -120,7 +120,7 @@ require_once __DIR__ . '/includes/header.php';
                     <i class="fa-solid fa-filter"></i>
                 </button>
                 <?php if ($search || $categorySlug || $tagSlug): ?>
-                    <a href="<?= APP_URL ?>/blogs.php" class="btn btn-outline-secondary" title="Reset">
+                    <a href="<?= APP_URL ?>/blogs" class="btn btn-outline-secondary" title="Reset">
                         <i class="fa-solid fa-rotate-left"></i>
                     </a>
                 <?php endif; ?>
@@ -130,11 +130,11 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Category Pills -->
     <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom overflow-auto">
-        <a href="<?= APP_URL ?>/blogs.php" class="btn btn-sm <?= (empty($categorySlug) && empty($tagSlug)) ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
+        <a href="<?= APP_URL ?>/blogs" class="btn btn-sm <?= (empty($categorySlug) && empty($tagSlug)) ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
             All Articles (<?= $totalBlogs ?>)
         </a>
         <?php foreach ($categories as $cat): ?>
-            <a href="<?= APP_URL ?>/blogs.php?category=<?= e($cat['slug']) ?>" class="btn btn-sm <?= $categorySlug === $cat['slug'] ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
+            <a href="<?= APP_URL ?>/blogs?category=<?= e($cat['slug']) ?>" class="btn btn-sm <?= $categorySlug === $cat['slug'] ? 'btn-primary-custom' : 'btn-outline-secondary' ?> rounded-pill">
                 <?= e($cat['name']) ?>
             </a>
         <?php endforeach; ?>
@@ -164,7 +164,7 @@ require_once __DIR__ . '/includes/header.php';
                             </div>
 
                             <h4 class="blog-title">
-                                <a href="<?= APP_URL ?>/blog-detail.php?slug=<?= e($blog['slug']) ?>" class="text-dark hover-primary">
+                                <a href="<?= APP_URL ?>/blog-detail?slug=<?= e($blog['slug']) ?>" class="text-dark hover-primary">
                                     <?= e($blog['title']) ?>
                                 </a>
                             </h4>
@@ -177,7 +177,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <span class="small text-muted">
                                     <i class="fa-regular fa-eye me-1"></i> <?= (int)$blog['views_count'] ?> views
                                 </span>
-                                <a href="<?= APP_URL ?>/blog-detail.php?slug=<?= e($blog['slug']) ?>" class="btn btn-sm btn-link text-primary fw-semibold p-0">
+                                <a href="<?= APP_URL ?>/blog-detail?slug=<?= e($blog['slug']) ?>" class="btn btn-sm btn-link text-primary fw-semibold p-0">
                                     Read Article <i class="fa-solid fa-arrow-right ms-1"></i>
                                 </a>
                             </div>
@@ -217,7 +217,7 @@ require_once __DIR__ . '/includes/header.php';
             <p class="text-muted small mb-4" style="max-width: 450px; margin: 0 auto;">
                 Try searching for different keywords or view all published articles.
             </p>
-            <a href="<?= APP_URL ?>/blogs.php" class="btn btn-outline-custom">
+            <a href="<?= APP_URL ?>/blogs" class="btn btn-outline-custom">
                 <i class="fa-solid fa-rotate-left me-1"></i> Reset Filters
             </a>
         </div>

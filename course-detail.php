@@ -27,7 +27,7 @@ $course = $stmt->fetch();
 
 if (!$course) {
     set_flash('danger', 'The requested course does not exist or has been unpublished.');
-    header('Location: ' . APP_URL . '/courses.php');
+    header('Location: ' . APP_URL . '/courses');
     exit;
 }
 
@@ -48,10 +48,14 @@ $modStmt = $db->prepare("
 $modStmt->execute([':cid' => $courseId]);
 $modules = $modStmt->fetchAll();
 
-// First lecture
-$firstLecStmt = $db->prepare("SELECT id FROM course_lectures WHERE course_id = :cid ORDER BY order_index ASC LIMIT 1");
+// First approved lecture
+$firstLecStmt = $db->prepare("SELECT id FROM course_lectures WHERE course_id = :cid AND approval_status = 'approved' ORDER BY order_index ASC LIMIT 1");
 $firstLecStmt->execute([':cid' => $courseId]);
 $firstLectureId = $firstLecStmt->fetchColumn();
+
+$approvedCountStmt = $db->prepare("SELECT COUNT(*) FROM course_lectures WHERE course_id = :cid AND approval_status = 'approved'");
+$approvedCountStmt->execute([':cid' => $courseId]);
+$approvedLecturesCount = (int)$approvedCountStmt->fetchColumn();
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -60,9 +64,9 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb small">
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/index.php">Home</a></li>
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/courses.php">Courses</a></li>
-            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/courses.php?category=<?= e($course['category_slug']) ?>"><?= e($course['category_name']) ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/index">Home</a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/courses">Courses</a></li>
+            <li class="breadcrumb-item"><a href="<?= APP_URL ?>/courses?category=<?= e($course['category_slug']) ?>"><?= e($course['category_name']) ?></a></li>
             <li class="breadcrumb-item active" aria-current="page"><?= e($course['title']) ?></li>
         </ol>
     </nav>
@@ -82,7 +86,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="d-flex flex-wrap gap-4 text-muted small mb-4 pb-3 border-bottom">
                     <div><i class="fa-solid fa-chalkboard-user text-primary me-1"></i> Instructor: <strong><?= e($course['instructor_name']) ?></strong></div>
                     <div><i class="fa-regular fa-clock text-primary me-1"></i> Duration: <strong><?= e($course['duration']) ?></strong></div>
-                    <div><i class="fa-solid fa-layer-group text-primary me-1"></i> Lectures: <strong><?= (int)$course['total_lectures'] ?></strong></div>
+                    <div><i class="fa-solid fa-layer-group text-primary me-1"></i> Lectures: <strong><?= $approvedLecturesCount ?></strong></div>
                     <div><i class="fa-solid fa-language text-primary me-1"></i> <strong><?= e($course['language']) ?></strong></div>
                 </div>
 
@@ -96,10 +100,11 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="accordion mb-4" id="courseAccordion">
                     <?php if (!empty($modules)): ?>
                         <?php foreach ($modules as $idx => $mod): 
-                            // Fetch lectures for this module
-                            $lecs = $db->prepare("SELECT * FROM course_lectures WHERE module_id = :mid ORDER BY order_index ASC");
+                            // Fetch admin-approved lectures for this module
+                            $lecs = $db->prepare("SELECT * FROM course_lectures WHERE module_id = :mid AND approval_status = 'approved' ORDER BY order_index ASC");
                             $lecs->execute([':mid' => $mod['id']]);
                             $moduleLectures = $lecs->fetchAll();
+                            if (empty($moduleLectures)) continue;
                         ?>
                             <div class="accordion-item border mb-2 rounded-3 overflow-hidden">
                                 <h2 class="accordion-header" id="heading<?= $mod['id'] ?>">
@@ -141,12 +146,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="col-lg-4">
             <div class="custom-card p-4 sticky-top" style="top: 100px;">
                 <div class="course-thumb-wrapper rounded-3 mb-3">
-                    <?php 
-                        $thumbUrl = !empty($course['thumbnail']) && file_exists(APP_ROOT . '/assets/uploads/thumbnails/' . $course['thumbnail'])
-                            ? ASSETS_URL . '/uploads/thumbnails/' . e($course['thumbnail'])
-                            : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop&q=80';
-                    ?>
-                    <img src="<?= $thumbUrl ?>" alt="<?= e($course['title']) ?>" class="course-thumb-img">
+                    <img src="<?= e(get_course_thumbnail_url($course['thumbnail'] ?? null)) ?>" alt="<?= e($course['title']) ?>" class="course-thumb-img">
                 </div>
 
                 <?php if ($enrollment): 
@@ -162,7 +162,7 @@ require_once __DIR__ . '/includes/header.php';
                             <div class="progress-bar bg-success" role="progressbar" style="width: <?= $perc ?>%;"></div>
                         </div>
                     </div>
-                    <a href="<?= APP_URL ?>/watch.php?course_id=<?= $course['id'] ?><?= $targetLec ? '&lecture_id=' . $targetLec : '' ?>" class="btn btn-primary-custom w-100 py-2 justify-content-center mb-3">
+                    <a href="<?= APP_URL ?>/watch?course_id=<?= $course['id'] ?><?= $targetLec ? '&lecture_id=' . $targetLec : '' ?>" class="btn btn-primary-custom w-100 py-2 justify-content-center mb-3">
                         <i class="fa-solid fa-play me-2"></i> <?= $perc > 0 ? 'Resume Watching' : 'Start Course Now' ?>
                     </a>
                 <?php else: ?>
@@ -170,7 +170,7 @@ require_once __DIR__ . '/includes/header.php';
                         <span class="badge bg-success-subtle text-success fs-6 px-3 py-1 mb-2">100% Free for Members</span>
                         <div class="text-muted small">Full video access included with your registered account.</div>
                     </div>
-                    <a href="<?= APP_URL ?>/modules/courses/enroll.php?id=<?= $course['id'] ?>" class="btn btn-primary-custom w-100 py-2 justify-content-center mb-3">
+                    <a href="<?= APP_URL ?>/modules/courses/enroll?id=<?= $course['id'] ?>" class="btn btn-primary-custom w-100 py-2 justify-content-center mb-3">
                         <i class="fa-solid fa-graduation-cap me-2"></i> Enroll in Course
                     </a>
                 <?php endif; ?>

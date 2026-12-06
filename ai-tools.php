@@ -14,7 +14,7 @@ require_login();
 
 // Route to detail if id is present
 if (!empty($_GET['id'])) {
-    header('Location: ' . APP_URL . '/ai-tool-detail.php?id=' . (int)$_GET['id']);
+    header('Location: ' . APP_URL . '/ai-tool-detail?id=' . (int)$_GET['id']);
     exit;
 }
 
@@ -93,7 +93,7 @@ require_once __DIR__ . '/includes/header.php';
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end mt-2 mt-lg-0">
-                <a href="<?= APP_URL ?>/user/saved-tools.php" class="btn btn-outline-light btn-sm py-1 px-3">
+                <a href="<?= APP_URL ?>/user/saved-tools" class="btn btn-outline-light btn-sm py-1 px-3">
                     <i class="fa-solid fa-heart me-1"></i> My Saved AI Tools
                 </a>
             </div>
@@ -102,7 +102,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Compact Filter & Search Bar -->
     <div class="custom-card p-3 mb-3" style="height: auto;">
-        <form method="GET" action="<?= APP_URL ?>/ai-tools.php" class="row g-2 align-items-end">
+        <form method="GET" action="<?= APP_URL ?>/ai-tools" class="row g-2 align-items-end">
             <div class="col-lg-6 col-md-6">
                 <label for="search" class="form-label small fw-semibold text-secondary mb-1">Search Tools</label>
                 <div class="input-group input-group-sm">
@@ -138,7 +138,7 @@ require_once __DIR__ . '/includes/header.php';
                     <i class="fa-solid fa-filter"></i>
                 </button>
                 <?php if ($search || $categorySlug || $pricing): ?>
-                    <a href="<?= APP_URL ?>/ai-tools.php" class="btn btn-outline-secondary btn-sm py-1" title="Reset">
+                    <a href="<?= APP_URL ?>/ai-tools" class="btn btn-outline-secondary btn-sm py-1" title="Reset">
                         <i class="fa-solid fa-rotate-left"></i>
                     </a>
                 <?php endif; ?>
@@ -148,11 +148,11 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Category Pills -->
     <div class="d-flex flex-wrap gap-1 mb-3 pb-2 border-bottom overflow-auto">
-        <a href="<?= APP_URL ?>/ai-tools.php" class="btn btn-sm py-1 px-3 <?= empty($categorySlug) ? 'btn-purple-custom' : 'btn-outline-secondary' ?> rounded-pill" style="font-size: 0.78rem;">
+        <a href="<?= APP_URL ?>/ai-tools" class="btn btn-sm py-1 px-3 <?= empty($categorySlug) ? 'btn-purple-custom' : 'btn-outline-secondary' ?> rounded-pill" style="font-size: 0.78rem;">
             All (<?= $totalTools ?>)
         </a>
         <?php foreach ($categories as $cat): ?>
-            <a href="<?= APP_URL ?>/ai-tools.php?category=<?= e($cat['slug']) ?>" class="btn btn-sm py-1 px-3 <?= $categorySlug === $cat['slug'] ? 'btn-purple-custom' : 'btn-outline-secondary' ?> rounded-pill" style="font-size: 0.78rem;">
+            <a href="<?= APP_URL ?>/ai-tools?category=<?= e($cat['slug']) ?>" class="btn btn-sm py-1 px-3 <?= $categorySlug === $cat['slug'] ? 'btn-purple-custom' : 'btn-outline-secondary' ?> rounded-pill" style="font-size: 0.78rem;">
                 <i class="fa-solid <?= e($cat['icon']) ?> me-1"></i> <?= e($cat['name']) ?>
             </a>
         <?php endforeach; ?>
@@ -188,7 +188,7 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
 
                         <h4 class="fs-6 fw-bold mb-1">
-                            <a href="<?= APP_URL ?>/ai-tool-detail.php?id=<?= $tool['id'] ?>" class="text-dark hover-primary">
+                            <a href="<?= APP_URL ?>/ai-tool-detail?id=<?= $tool['id'] ?>" class="text-dark hover-primary">
                                 <?= e($tool['name']) ?>
                             </a>
                         </h4>
@@ -217,7 +217,7 @@ require_once __DIR__ . '/includes/header.php';
                         <?php endif; ?>
 
                         <div class="pt-2 border-top d-flex gap-2">
-                            <a href="<?= APP_URL ?>/ai-tool-detail.php?id=<?= $tool['id'] ?>" class="btn btn-sm btn-outline-secondary py-1 flex-grow-1" style="font-size: 0.75rem;">
+                            <a href="<?= APP_URL ?>/ai-tool-detail?id=<?= $tool['id'] ?>" class="btn btn-sm btn-outline-secondary py-1 flex-grow-1" style="font-size: 0.75rem;">
                                 Details
                             </a>
                             <a href="<?= e($tool['official_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-purple-custom py-1 flex-grow-1 text-center justify-content-center" style="font-size: 0.75rem;">
@@ -237,7 +237,7 @@ require_once __DIR__ . '/includes/header.php';
             <p class="text-muted small mb-3" style="max-width: 450px; margin: 0 auto;">
                 Try choosing a different pricing model or resetting your search keywords.
             </p>
-            <a href="<?= APP_URL ?>/ai-tools.php" class="btn btn-sm btn-outline-custom">
+            <a href="<?= APP_URL ?>/ai-tools" class="btn btn-sm btn-outline-custom">
                 <i class="fa-solid fa-rotate-left me-1"></i> Reset Filters
             </a>
         </div>

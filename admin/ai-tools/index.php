@@ -27,7 +27,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete') {
     } else {
         set_flash('danger', 'Invalid security token.');
     }
-    header('Location: ' . ADMIN_URL . '/ai-tools/index.php');
+    header('Location: ' . ADMIN_URL . '/ai-tools/index');
     exit;
 }
 
@@ -42,7 +42,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'toggle_featured') {
         log_activity('Toggle Featured AI Tool', 'ai_tools', 'Toggled featured state for tool #' . $toolId);
         set_flash('success', 'AI tool featured status updated.');
     }
-    header('Location: ' . ADMIN_URL . '/ai-tools/index.php');
+    header('Location: ' . ADMIN_URL . '/ai-tools/index');
     exit;
 }
 
@@ -67,7 +67,7 @@ require_once __DIR__ . '/../includes/header.php';
             <h4 class="fs-6 fw-bold text-dark mb-0">AI Tools Directory</h4>
             <span class="text-muted small" style="font-size: 0.75rem;">Total <?= count($tools) ?> artificial intelligence platforms curated</span>
         </div>
-        <a href="<?= ADMIN_URL ?>/ai-tools/add.php" class="btn btn-purple-custom btn-sm py-1 px-3">
+        <a href="<?= ADMIN_URL ?>/ai-tools/add" class="btn btn-purple-custom btn-sm py-1 px-3">
             <i class="fa-solid fa-plus me-1"></i> Add New AI Tool
         </a>
     </div>
@@ -98,7 +98,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 </div>
                                 <div>
                                     <div class="fw-bold text-dark">
-                                        <a href="<?= APP_URL ?>/ai-tool-detail.php?id=<?= $t['id'] ?>" target="_blank" class="text-dark hover-primary">
+                                        <a href="<?= APP_URL ?>/ai-tool-detail?id=<?= $t['id'] ?>" target="_blank" class="text-dark hover-primary">
                                             <?= e($t['name']) ?>
                                         </a>
                                     </div>
@@ -120,7 +120,7 @@ require_once __DIR__ . '/../includes/header.php';
                             </a>
                         </td>
                         <td>
-                            <a href="<?= ADMIN_URL ?>/ai-tools/index.php?action=toggle_featured&id=<?= $t['id'] ?>&token=<?= csrf_token() ?>" class="text-decoration-none">
+                            <a href="<?= ADMIN_URL ?>/ai-tools/index?action=toggle_featured&id=<?= $t['id'] ?>&token=<?= csrf_token() ?>" class="text-decoration-none">
                                 <?php if ($t['is_featured']): ?>
                                     <i class="fa-solid fa-star text-warning fs-5"></i>
                                 <?php else: ?>
@@ -140,10 +140,10 @@ require_once __DIR__ . '/../includes/header.php';
                         </td>
                         <td class="text-end">
                             <div class="d-flex justify-content-end gap-1">
-                                <a href="<?= ADMIN_URL ?>/ai-tools/edit.php?id=<?= $t['id'] ?>" class="btn btn-sm btn-outline-secondary" title="Edit Tool">
+                                <a href="<?= ADMIN_URL ?>/ai-tools/edit?id=<?= $t['id'] ?>" class="btn btn-sm btn-outline-secondary" title="Edit Tool">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </a>
-                                <a href="<?= ADMIN_URL ?>/ai-tools/index.php?action=delete&id=<?= $t['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-danger" title="Delete Tool" onclick="return confirm('Delete this AI tool?');">
+                                <a href="<?= ADMIN_URL ?>/ai-tools/index?action=delete&id=<?= $t['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-danger" title="Delete Tool" onclick="return confirm('Delete this AI tool?');">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </a>
                             </div>

@@ -13,7 +13,7 @@ $user = current_user();
 <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
     <div class="container-fluid px-3 px-md-4 px-xl-5">
         <!-- Brand Logo & Name -->
-        <a class="navbar-brand navbar-brand-logo" href="<?= APP_URL ?>/index.php">
+        <a class="navbar-brand navbar-brand-logo" href="<?= APP_URL ?>/index">
             <span class="brand-badge">MS</span>
             <span class="brand-name"><?= e(get_setting('site_name', 'MukeshSahu')) ?></span>
         </a>
@@ -27,17 +27,17 @@ $user = current_user();
         <div class="collapse navbar-collapse" id="navbarMainContent">
             <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link <?= $currentPage === 'index.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/index.php">
+                    <a class="nav-link <?= $currentPage === 'index.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/index">
                         Home
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= $currentPage === 'about.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/about.php">
+                    <a class="nav-link <?= $currentPage === 'about.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/about">
                         About Me
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= in_array($currentPage, ['jobs.php', 'job-detail.php']) ? 'active' : '' ?>" href="<?= APP_URL ?>/jobs.php">
+                    <a class="nav-link <?= in_array($currentPage, ['jobs.php', 'job-detail.php']) ? 'active' : '' ?>" href="<?= APP_URL ?>/jobs">
                         IT Jobs
                         <?php if (!$isUserLoggedIn): ?>
                             <i class="fa-solid fa-lock badge-auth-lock" title="Login Required" data-bs-toggle="tooltip"></i>
@@ -45,7 +45,7 @@ $user = current_user();
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= in_array($currentPage, ['courses.php', 'course-detail.php', 'watch.php']) ? 'active' : '' ?>" href="<?= APP_URL ?>/courses.php">
+                    <a class="nav-link <?= in_array($currentPage, ['courses.php', 'course-detail.php', 'watch.php']) ? 'active' : '' ?>" href="<?= APP_URL ?>/courses">
                         Courses
                         <?php if (!$isUserLoggedIn): ?>
                             <i class="fa-solid fa-lock badge-auth-lock" title="Login Required" data-bs-toggle="tooltip"></i>
@@ -53,7 +53,12 @@ $user = current_user();
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= in_array($currentPage, ['ai-tools.php', 'ai-tool-detail.php']) ? 'active' : '' ?>" href="<?= APP_URL ?>/ai-tools.php">
+                    <a class="nav-link <?= $currentPage === 'playlists.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/playlists">
+                        <i class="fa-brands fa-youtube text-danger me-1"></i>Playlists
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?= in_array($currentPage, ['ai-tools.php', 'ai-tool-detail.php']) ? 'active' : '' ?>" href="<?= APP_URL ?>/ai-tools">
                         AI Tools
                         <?php if (!$isUserLoggedIn): ?>
                             <i class="fa-solid fa-lock badge-auth-lock" title="Login Required" data-bs-toggle="tooltip"></i>
@@ -61,12 +66,12 @@ $user = current_user();
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= in_array($currentPage, ['blogs.php', 'blog-detail.php']) ? 'active' : '' ?>" href="<?= APP_URL ?>/blogs.php">
+                    <a class="nav-link <?= in_array($currentPage, ['blogs.php', 'blog-detail.php']) ? 'active' : '' ?>" href="<?= APP_URL ?>/blogs">
                         Blogs
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= $currentPage === 'contact.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/contact.php">
+                    <a class="nav-link <?= $currentPage === 'contact.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/contact">
                         Contact
                     </a>
                 </li>
@@ -89,12 +94,12 @@ $user = current_user();
                             
                             <?php if (is_admin()): ?>
                                 <li>
-                                    <a class="dropdown-item py-2 fw-semibold text-primary" href="<?= ADMIN_URL ?>/dashboard.php">
+                                    <a class="dropdown-item py-2 fw-semibold text-primary" href="<?= ADMIN_URL ?>/dashboard">
                                         <i class="fa-solid fa-gauge-high me-2"></i> Admin Panel
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item py-2 text-primary" href="<?= ADMIN_URL ?>/courses/enrollments.php">
+                                    <a class="dropdown-item py-2 text-primary" href="<?= ADMIN_URL ?>/courses/enrollments">
                                         <i class="fa-solid fa-user-graduate me-2"></i> Course Enrollments
                                     </a>
                                 </li>
@@ -102,43 +107,43 @@ $user = current_user();
                             <?php endif; ?>
 
                             <li>
-                                <a class="dropdown-item py-2" href="<?= APP_URL ?>/user/dashboard.php">
+                                <a class="dropdown-item py-2" href="<?= APP_URL ?>/user/dashboard">
                                     <i class="fa-solid fa-table-columns me-2 text-muted"></i> User Dashboard
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item py-2" href="<?= APP_URL ?>/user/my-courses.php">
+                                <a class="dropdown-item py-2" href="<?= APP_URL ?>/user/my-courses">
                                     <i class="fa-solid fa-graduation-cap me-2 text-muted"></i> My Enrolled Courses
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item py-2" href="<?= APP_URL ?>/user/saved-jobs.php">
+                                <a class="dropdown-item py-2" href="<?= APP_URL ?>/user/saved-jobs">
                                     <i class="fa-solid fa-bookmark me-2 text-muted"></i> Saved IT Jobs
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item py-2" href="<?= APP_URL ?>/user/saved-tools.php">
+                                <a class="dropdown-item py-2" href="<?= APP_URL ?>/user/saved-tools">
                                     <i class="fa-solid fa-heart me-2 text-muted"></i> Favorite AI Tools
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item py-2" href="<?= APP_URL ?>/user/profile.php">
+                                <a class="dropdown-item py-2" href="<?= APP_URL ?>/user/profile">
                                     <i class="fa-solid fa-user-gear me-2 text-muted"></i> Profile Settings
                                 </a>
                             </li>
                             <li><hr class="dropdown-divider my-1"></li>
                             <li>
-                                <a class="dropdown-item py-2 text-danger" href="<?= APP_URL ?>/auth/logout.php">
+                                <a class="dropdown-item py-2 text-danger" href="<?= APP_URL ?>/auth/logout">
                                     <i class="fa-solid fa-right-from-bracket me-2"></i> Logout
                                 </a>
                             </li>
                         </ul>
                     </div>
                 <?php else: ?>
-                    <a href="<?= APP_URL ?>/auth/login.php" class="btn btn-outline-custom">
+                    <a href="<?= APP_URL ?>/auth/login" class="btn btn-outline-custom">
                         <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
                     </a>
-                    <a href="<?= APP_URL ?>/auth/register.php" class="btn btn-primary-custom d-none d-sm-inline-flex">
+                    <a href="<?= APP_URL ?>/auth/register" class="btn btn-primary-custom d-none d-sm-inline-flex">
                         <i class="fa-solid fa-user-plus"></i> Register
                     </a>
                 <?php endif; ?>

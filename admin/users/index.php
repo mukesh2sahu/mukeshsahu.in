@@ -32,7 +32,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete') {
     } else {
         set_flash('danger', 'Invalid security token for deletion.');
     }
-    header('Location: ' . ADMIN_URL . '/users/index.php');
+    header('Location: ' . ADMIN_URL . '/users/index');
     exit;
 }
 
@@ -50,7 +50,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'toggle_status') {
             set_flash('success', "User status updated to $newStatus.");
         }
     }
-    header('Location: ' . ADMIN_URL . '/users/index.php');
+    header('Location: ' . ADMIN_URL . '/users/index');
     exit;
 }
 
@@ -74,7 +74,7 @@ require_once __DIR__ . '/../includes/header.php';
             <h4 class="fs-5 fw-bold text-dark mb-1">Registered Users & Administrators</h4>
             <p class="text-muted small mb-0">Total <?= count($users) ?> registered platform members</p>
         </div>
-        <a href="<?= ADMIN_URL ?>/users/add.php" class="btn btn-primary-custom btn-sm">
+        <a href="<?= ADMIN_URL ?>/users/add" class="btn btn-primary-custom btn-sm">
             <i class="fa-solid fa-user-plus me-1"></i> Add New User
         </a>
     </div>
@@ -135,7 +135,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm small">
                                     <li>
-                                        <a class="dropdown-item" href="<?= ADMIN_URL ?>/users/edit.php?id=<?= $u['id'] ?>">
+                                        <a class="dropdown-item" href="<?= ADMIN_URL ?>/users/edit?id=<?= $u['id'] ?>">
                                             <i class="fa-solid fa-pen-to-square me-2 text-primary"></i> Edit User
                                         </a>
                                     </li>
@@ -143,21 +143,21 @@ require_once __DIR__ . '/../includes/header.php';
                                     <?php if ($u['id'] !== $currentAdminId): ?>
                                         <?php if ($u['status'] !== 'active'): ?>
                                             <li>
-                                                <a class="dropdown-item text-success" href="<?= ADMIN_URL ?>/users/index.php?action=toggle_status&status=active&id=<?= $u['id'] ?>&token=<?= csrf_token() ?>">
+                                                <a class="dropdown-item text-success" href="<?= ADMIN_URL ?>/users/index?action=toggle_status&status=active&id=<?= $u['id'] ?>&token=<?= csrf_token() ?>">
                                                     <i class="fa-solid fa-circle-check me-2"></i> Activate
                                                 </a>
                                             </li>
                                         <?php endif; ?>
                                         <?php if ($u['status'] !== 'banned'): ?>
                                             <li>
-                                                <a class="dropdown-item text-warning" href="<?= ADMIN_URL ?>/users/index.php?action=toggle_status&status=banned&id=<?= $u['id'] ?>&token=<?= csrf_token() ?>">
+                                                <a class="dropdown-item text-warning" href="<?= ADMIN_URL ?>/users/index?action=toggle_status&status=banned&id=<?= $u['id'] ?>&token=<?= csrf_token() ?>">
                                                     <i class="fa-solid fa-ban me-2"></i> Suspend / Ban
                                                 </a>
                                             </li>
                                         <?php endif; ?>
                                         <li><hr class="dropdown-divider"></li>
                                         <li>
-                                            <a class="dropdown-item text-danger" href="<?= ADMIN_URL ?>/users/index.php?action=delete&id=<?= $u['id'] ?>&token=<?= csrf_token() ?>" onclick="return confirm('Are you sure you want to permanently delete this user? This cannot be undone.');">
+                                            <a class="dropdown-item text-danger" href="<?= ADMIN_URL ?>/users/index?action=delete&id=<?= $u['id'] ?>&token=<?= csrf_token() ?>" onclick="return confirm('Are you sure you want to permanently delete this user? This cannot be undone.');">
                                                 <i class="fa-solid fa-trash-can me-2"></i> Delete User
                                             </a>
                                         </li>

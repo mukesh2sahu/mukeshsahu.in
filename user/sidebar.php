@@ -35,46 +35,46 @@ $avatarUrl = !empty($profile['avatar']) && file_exists(APP_ROOT . '/assets/uploa
 
     <ul class="nav flex-column dashboard-nav">
         <li class="nav-item">
-            <a class="nav-link <?= $currentScript === 'dashboard.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/dashboard.php">
+            <a class="nav-link <?= $currentScript === 'dashboard.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/dashboard">
                 <i class="fa-solid fa-table-columns"></i> Dashboard
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?= $currentScript === 'my-courses.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/my-courses.php">
+            <a class="nav-link <?= $currentScript === 'my-courses.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/my-courses">
                 <i class="fa-solid fa-graduation-cap"></i> My Courses
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?= $currentScript === 'saved-jobs.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/saved-jobs.php">
+            <a class="nav-link <?= $currentScript === 'saved-jobs.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/saved-jobs">
                 <i class="fa-solid fa-bookmark"></i> Saved IT Jobs
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?= $currentScript === 'saved-tools.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/saved-tools.php">
+            <a class="nav-link <?= $currentScript === 'saved-tools.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/saved-tools">
                 <i class="fa-solid fa-heart"></i> Favorite AI Tools
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?= $currentScript === 'profile.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/profile.php">
+            <a class="nav-link <?= $currentScript === 'profile.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/profile">
                 <i class="fa-solid fa-user-gear"></i> Profile Settings
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?= $currentScript === 'change-password.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/change-password.php">
+            <a class="nav-link <?= $currentScript === 'change-password.php' ? 'active' : '' ?>" href="<?= APP_URL ?>/user/change-password">
                 <i class="fa-solid fa-key"></i> Change Password
             </a>
         </li>
 
         <?php if (is_admin()): ?>
             <li class="nav-item mt-3 pt-3 border-top">
-                <a class="nav-link text-primary fw-bold" href="<?= ADMIN_URL ?>/dashboard.php">
+                <a class="nav-link text-primary fw-bold" href="<?= ADMIN_URL ?>/dashboard">
                     <i class="fa-solid fa-shield-halved"></i> Admin Console
                 </a>
             </li>
         <?php endif; ?>
 
         <li class="nav-item mt-2 pt-2 border-top">
-            <a class="nav-link text-danger" href="<?= APP_URL ?>/auth/logout.php">
+            <a class="nav-link text-danger" href="<?= APP_URL ?>/auth/logout">
                 <i class="fa-solid fa-right-from-bracket"></i> Logout
             </a>
         </li>

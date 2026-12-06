@@ -49,7 +49,7 @@ $allCoursesList = $db->query("SELECT id, title FROM courses ORDER BY title ASC")
         <div class="d-flex flex-wrap align-items-center gap-2">
             <div class="d-flex align-items-center gap-1">
                 <label for="courseFilterSelect" class="small text-muted fw-semibold me-1">Filter:</label>
-                <select id="courseFilterSelect" class="form-select form-select-sm" style="min-width: 220px;" onchange="window.location.href='<?= ADMIN_URL ?>/courses/enrollments.php' + (this.value ? '?course_id=' + this.value : '')">
+                <select id="courseFilterSelect" class="form-select form-select-sm" style="min-width: 220px;" onchange="window.location.href='<?= ADMIN_URL ?>/courses/enrollments' + (this.value ? '?course_id=' + this.value : '')">
                     <option value="">All Courses</option>
                     <?php foreach ($allCoursesList as $cItem): ?>
                         <option value="<?= $cItem['id'] ?>" <?= $courseId === (int)$cItem['id'] ? 'selected' : '' ?>>
@@ -58,10 +58,10 @@ $allCoursesList = $db->query("SELECT id, title FROM courses ORDER BY title ASC")
                     <?php endforeach; ?>
                 </select>
             </div>
-            <a href="<?= ADMIN_URL ?>/reports/export.php?type=enrollments" class="btn btn-outline-success btn-sm">
+            <a href="<?= ADMIN_URL ?>/reports/export?type=enrollments" class="btn btn-outline-success btn-sm">
                 <i class="fa-solid fa-file-csv me-1"></i> Export CSV
             </a>
-            <a href="<?= ADMIN_URL ?>/courses/index.php" class="btn btn-outline-secondary btn-sm">
+            <a href="<?= ADMIN_URL ?>/courses/index" class="btn btn-outline-secondary btn-sm">
                 &larr; Back to Courses
             </a>
         </div>

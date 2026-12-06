@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         log_activity('Update Website Settings', 'settings', 'Updated platform configuration and personal branding information');
         set_flash('success', 'Website settings have been saved successfully.');
-        header('Location: ' . ADMIN_URL . '/settings/index.php');
+        header('Location: ' . ADMIN_URL . '/settings/index');
         exit;
     }
 }
@@ -59,9 +59,9 @@ $siteTagline = get_setting('site_tagline', 'Personal Learning & Technology Platf
 $siteEmail = get_setting('site_email', 'contact@mukeshsahu.in');
 $sitePhone = get_setting('site_phone', '+91 98765 43210');
 $siteAddress = get_setting('site_address', 'Bengaluru, Karnataka, India');
-$linkedin = get_setting('social_linkedin', 'https://linkedin.com');
-$github = get_setting('social_github', 'https://github.com');
-$youtube = get_setting('social_youtube', 'https://youtube.com');
+$linkedin = get_setting('social_linkedin', 'https://www.linkedin.com/in/mukesh-sahu-48309a163/');
+$github = get_setting('social_github', 'https://github.com/mukesh2sahu');
+$youtube = get_setting('social_youtube', 'https://www.youtube.com/@engineermukeshsahu');
 $twitter = get_setting('social_twitter', 'https://twitter.com');
 $metaTitle = get_setting('seo_meta_title', 'MukeshSahu – Personal Learning & Technology Platform');
 $metaDesc = get_setting('seo_meta_description', 'Explore verified IT jobs, professional courses with video integration, top AI tools directory, and technical blogs.');
@@ -94,7 +94,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= ADMIN_URL ?>/settings/index.php" novalidate>
+    <form method="POST" action="<?= ADMIN_URL ?>/settings/index" novalidate>
         <?= csrf_field(); ?>
 
         <!-- Tabbed Sections -->

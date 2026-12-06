@@ -21,7 +21,7 @@ $msg = $stmt->fetch();
 
 if (!$msg) {
     set_flash('danger', 'Message not found.');
-    header('Location: ' . ADMIN_URL . '/contacts/index.php');
+    header('Location: ' . ADMIN_URL . '/contacts/index');
     exit;
 }
 
@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $upd->execute([':notes' => $notes, ':id' => $msgId]);
         log_activity('Update Inquiry Notes', 'contacts', 'Updated admin notes on message #' . $msgId);
         set_flash('success', 'Admin follow-up notes updated.');
-        header('Location: ' . ADMIN_URL . '/contacts/view.php?id=' . $msgId);
+        header('Location: ' . ADMIN_URL . '/contacts/view?id=' . $msgId);
         exit;
     }
 }
@@ -58,7 +58,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <span class="badge bg-primary-subtle text-primary border small mb-1">Inquiry #<?= $msg['id'] ?></span>
                     <h3 class="fs-4 fw-bold text-dark mb-0"><?= e($msg['subject']) ?></h3>
                 </div>
-                <a href="<?= ADMIN_URL ?>/contacts/index.php" class="btn btn-outline-secondary btn-sm">
+                <a href="<?= ADMIN_URL ?>/contacts/index" class="btn btn-outline-secondary btn-sm">
                     &larr; Back to Inquiries
                 </a>
             </div>
@@ -100,7 +100,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <a href="mailto:<?= e($msg['email']) ?>?subject=Re: <?= urlencode($msg['subject']) ?>" class="btn btn-primary-custom">
                     <i class="fa-solid fa-reply me-1"></i> Send Reply via Email
                 </a>
-                <a href="<?= ADMIN_URL ?>/contacts/index.php?action=delete&id=<?= $msg['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-outline-danger" onclick="return confirm('Delete this message?');">
+                <a href="<?= ADMIN_URL ?>/contacts/index?action=delete&id=<?= $msg['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-outline-danger" onclick="return confirm('Delete this message?');">
                     <i class="fa-solid fa-trash-can me-1"></i> Delete
                 </a>
             </div>
@@ -115,7 +115,7 @@ require_once __DIR__ . '/../includes/header.php';
             </h5>
             <p class="small text-muted mb-3">Keep internal tracking notes about communication with this user.</p>
 
-            <form method="POST" action="<?= ADMIN_URL ?>/contacts/view.php?id=<?= $msg['id'] ?>">
+            <form method="POST" action="<?= ADMIN_URL ?>/contacts/view?id=<?= $msg['id'] ?>">
                 <?= csrf_field(); ?>
 
                 <div class="mb-3">

@@ -169,10 +169,46 @@ CREATE TABLE `course_lectures` (
     `duration_minutes` INT UNSIGNED NOT NULL DEFAULT 10,
     `order_index` INT UNSIGNED NOT NULL DEFAULT 1,
     `is_free_preview` TINYINT(1) NOT NULL DEFAULT 0,
+    `approval_status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_lecture_approval` (`approval_status`),
     CONSTRAINT `fk_lectures_course` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_lectures_module` FOREIGN KEY (`module_id`) REFERENCES `course_modules` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 10b. Tables: youtube_playlists & youtube_videos (Admin-approved YouTube channel videos)
+DROP TABLE IF EXISTS `youtube_videos`;
+DROP TABLE IF EXISTS `youtube_playlists`;
+CREATE TABLE `youtube_playlists` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `playlist_id` VARCHAR(64) NOT NULL,
+    `title` VARCHAR(255) NOT NULL,
+    `category` VARCHAR(80) NOT NULL DEFAULT 'AI & Tech',
+    `description` TEXT NULL,
+    `thumbnail` VARCHAR(500) NULL,
+    `is_featured` TINYINT(1) NOT NULL DEFAULT 0,
+    `order_index` INT UNSIGNED NOT NULL DEFAULT 1,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY `uniq_playlist_id` (`playlist_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `youtube_videos` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `playlist_id` VARCHAR(64) NOT NULL,
+    `video_id` VARCHAR(32) NOT NULL,
+    `title` VARCHAR(255) NOT NULL,
+    `duration` VARCHAR(32) NOT NULL DEFAULT '',
+    `published_date` VARCHAR(32) NOT NULL DEFAULT '',
+    `thumbnail` VARCHAR(500) NULL,
+    `approval_status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    `approved_by` INT UNSIGNED NULL,
+    `approved_at` DATETIME NULL,
+    `order_index` INT UNSIGNED NOT NULL DEFAULT 1,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY `uniq_pl_vid` (`playlist_id`, `video_id`),
+    KEY `idx_yt_approval` (`approval_status`),
+    KEY `idx_yt_playlist` (`playlist_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 11. Table: course_enrollments
@@ -387,7 +423,7 @@ INSERT INTO `users` (`id`, `role_id`, `name`, `email`, `mobile`, `password`, `st
 
 -- Seed User Profiles
 INSERT INTO `user_profiles` (`user_id`, `headline`, `bio`, `github_url`, `linkedin_url`, `portfolio_url`, `skills`, `location`) VALUES
-(1, 'Full Stack Developer & AI Enthusiast', 'Passionate Software Engineer, Mentor, and Content Creator dedicated to empowering learners with modern programming languages, AI engineering, and career advancement.', 'https://github.com/mukeshsahu', 'https://linkedin.com/in/mukeshsahu', 'https://mukeshsahu.in', 'PHP, MySQL, Python, React.js, LangChain, Generative AI, Cloud Architecture', 'Bengaluru, India'),
+(1, 'Full Stack Developer & AI Enthusiast', 'Passionate Software Engineer, Mentor, and Content Creator dedicated to empowering learners with modern programming languages, AI engineering, and career advancement.', 'https://github.com/mukesh2sahu', 'https://www.linkedin.com/in/mukesh-sahu-48309a163/', 'https://mukeshsahu.in', 'PHP, MySQL, Python, React.js, LangChain, Generative AI, Cloud Architecture', 'Bengaluru, India'),
 (2, 'Aspiring Full Stack Engineer', 'Junior developer learning PHP, modern JS, and AI application building.', 'https://github.com/johndoe', 'https://linkedin.com/in/johndoe', '', 'PHP, JavaScript, HTML/CSS', 'Mumbai, India');
 
 -- Seed Job Categories
@@ -446,19 +482,19 @@ INSERT INTO `course_modules` (`id`, `course_id`, `title`, `description`, `order_
 (7, 4, 'Module 1: LangChain & LangGraph Architecture', 'Chains, prompt templates, agent graphs, and checkpointing', 1);
 
 -- Seed Course Lectures (Real embedded educational YouTube videos)
-INSERT INTO `course_lectures` (`id`, `course_id`, `module_id`, `title`, `description`, `youtube_video_id`, `duration_minutes`, `order_index`, `is_free_preview`) VALUES
-(1, 1, 1, 'PHP Introduction & Environment Setup', 'How PHP works on Apache/Nginx, setting up XAMPP, and writing your first PHP script.', '2eebptXfEvw', 25, 1, 1),
-(2, 1, 1, 'PHP Data Types, Variables & Conditionals', 'Deep dive into scalar and compound data types, operators, and conditional logic.', 'zZ6vybT1HQs', 30, 2, 0),
-(3, 1, 2, 'Connecting to MySQL with PHP PDO', 'Why PDO is preferred over mysqli, DSN configuration, error handling, and prepared statements.', 'kEW6f7Pilc4', 35, 3, 0),
-(4, 1, 2, 'Building CRUD Operations with Prepared Statements', 'Step-by-step implementation of Create, Read, Update, and Delete with SQL injection defense.', '3rAea_yLdNA', 40, 4, 0),
-(5, 1, 3, 'Secure User Registration & Password Hashing', 'Implementing password_hash and password_verify with input sanitization.', 'gCo6JqGMi30', 30, 5, 0),
-(6, 1, 3, 'Session Management, Cookies & CSRF Protection', 'Protecting user sessions, preventing session hijacking, and generating CSRF tokens.', 'V3pzpZ-V1gM', 35, 6, 0),
-(7, 2, 4, 'Introduction to Large Language Models & APIs', 'Learn the basics of LLMs, tokenization, API keys, and interacting with modern AI models.', 'aircAruvnKk', 35, 1, 1),
-(8, 2, 4, 'Effective Prompt Engineering Techniques', 'Master zero-shot, few-shot, chain-of-thought, and system instructions for reliable AI outputs.', 'jC4v5AS4RIM', 45, 2, 0),
-(9, 2, 5, 'Vector Databases & Text Embeddings', 'Demystifying dense vector representations and storing embeddings in Chroma/Pinecone.', 'QdDoFfkVkcw', 50, 3, 0),
-(10, 3, 6, 'React 18 Crash Course & Modern Architecture', 'Understanding virtual DOM, components, props, and standard Vite/React project setup.', 'w7ejDZ8SWv8', 45, 1, 1),
-(11, 3, 6, 'State Management with useState & useEffect', 'Mastering synchronous state updates and managing side effects cleanly.', 'O6P86uwfdR0', 40, 2, 0),
-(12, 4, 7, 'LangGraph Crash Course: Building Stateful AI Agents', 'Introduction to nodes, edges, state graphs, and conditional branching for autonomous agents.', '9Bpc6m0v7p4', 60, 1, 1);
+INSERT INTO `course_lectures` (`id`, `course_id`, `module_id`, `title`, `description`, `youtube_video_id`, `duration_minutes`, `order_index`, `is_free_preview`, `approval_status`) VALUES
+(1, 1, 1, 'PHP Introduction & Environment Setup', 'How PHP works on Apache/Nginx, setting up XAMPP, and writing your first PHP script.', '2eebptXfEvw', 25, 1, 1, 'approved'),
+(2, 1, 1, 'PHP Data Types, Variables & Conditionals', 'Deep dive into scalar and compound data types, operators, and conditional logic.', 'zZ6vybT1HQs', 30, 2, 0, 'approved'),
+(3, 1, 2, 'Connecting to MySQL with PHP PDO', 'Why PDO is preferred over mysqli, DSN configuration, error handling, and prepared statements.', 'kEW6f7Pilc4', 35, 3, 0, 'approved'),
+(4, 1, 2, 'Building CRUD Operations with Prepared Statements', 'Step-by-step implementation of Create, Read, Update, and Delete with SQL injection defense.', '3rAea_yLdNA', 40, 4, 0, 'approved'),
+(5, 1, 3, 'Secure User Registration & Password Hashing', 'Implementing password_hash and password_verify with input sanitization.', 'gCo6JqGMi30', 30, 5, 0, 'approved'),
+(6, 1, 3, 'Session Management, Cookies & CSRF Protection', 'Protecting user sessions, preventing session hijacking, and generating CSRF tokens.', 'V3pzpZ-V1gM', 35, 6, 0, 'approved'),
+(7, 2, 4, 'Introduction to Large Language Models & APIs', 'Learn the basics of LLMs, tokenization, API keys, and interacting with modern AI models.', 'aircAruvnKk', 35, 1, 1, 'approved'),
+(8, 2, 4, 'Effective Prompt Engineering Techniques', 'Master zero-shot, few-shot, chain-of-thought, and system instructions for reliable AI outputs.', 'jC4v5AS4RIM', 45, 2, 0, 'approved'),
+(9, 2, 5, 'Vector Databases & Text Embeddings', 'Demystifying dense vector representations and storing embeddings in Chroma/Pinecone.', 'QdDoFfkVkcw', 50, 3, 0, 'approved'),
+(10, 3, 6, 'React 18 Crash Course & Modern Architecture', 'Understanding virtual DOM, components, props, and standard Vite/React project setup.', 'w7ejDZ8SWv8', 45, 1, 1, 'approved'),
+(11, 3, 6, 'State Management with useState & useEffect', 'Mastering synchronous state updates and managing side effects cleanly.', 'O6P86uwfdR0', 40, 2, 0, 'approved'),
+(12, 4, 7, 'LangGraph Crash Course: Building Stateful AI Agents', 'Introduction to nodes, edges, state graphs, and conditional branching for autonomous agents.', '9Bpc6m0v7p4', 60, 1, 1, 'approved');
 
 -- Seed Course Enrollment for demo user
 INSERT INTO `course_enrollments` (`id`, `user_id`, `course_id`, `progress_percentage`, `last_lecture_id`) VALUES
@@ -537,12 +573,12 @@ INSERT INTO `website_settings` (`setting_key`, `setting_value`, `setting_group`)
 ('about_name', 'Mukesh Sahu', 'about'),
 ('about_title', 'Full Stack Software Engineer & Technology Educator', 'about'),
 ('about_bio', 'I am Mukesh Sahu, a dedicated software engineer, educator, and AI enthusiast with over 3 years of industry experience building high-traffic web applications, scalable cloud microservices, and modern AI-driven solutions. My mission is to bridge the gap between academic education and industry requirements by curating world-class learning content, handpicked IT job opportunities, and cutting-edge AI tools.', 'about'),
-('about_education', '[{"degree": "Master of Computer Applications (MCA)", "institution": "Top Technical University", "year": "2018 - 2021", "details": "Specialized in Advanced Database Management, Software Engineering & Cloud Architectures."}, {"degree": "Bachelor of Science in Computer Science", "institution": "State University", "year": "2015 - 2018", "details": "Graduated with First Class Distinction. Led the university coding club."}]', 'about'),
-('about_experience', '[{"role": "Software Engineer", "company": "Tech Innovations Pvt Ltd", "period": "2023 - Present", "description": "Architected distributed web platforms serving 500k+ active users. Spearheaded AI integration and team mentorship."}]', 'about'),
+('about_education', '[{"degree": "Master of Computer Applications (MCA)", "institution": "Silicon University Bhubaneswar", "year": "2018 - 2021", "details": "Specialized in Advanced Database Management, Software Engineering & Cloud Architectures."}]', 'about'),
+('about_experience', '[{"role": "Software Engineer", "company": "", "period": "2023 - Present", "description": "Architected distributed web platforms serving 500k+ active users. Spearheaded AI integration and team mentorship."}]', 'about'),
 ('about_skills', '[{"name": "PHP & MySQL (PDO)", "level": 95}, {"name": "Python & FastApi", "level": 90}, {"name": "React.js & Next.js", "level": 88}, {"name": "AI & LangChain / LLMs", "level": 85}, {"name": "Cloud & Docker / DevOps", "level": 82}, {"name": "REST APIs & System Design", "level": 92}]', 'about'),
-('social_linkedin', 'https://linkedin.com/in/mukeshsahu', 'social'),
-('social_github', 'https://github.com/mukeshsahu', 'social'),
-('social_youtube', 'https://youtube.com/@mukeshsahu', 'social'),
+('social_linkedin', 'https://www.linkedin.com/in/mukesh-sahu-48309a163/', 'social'),
+('social_github', 'https://github.com/mukesh2sahu', 'social'),
+('social_youtube', 'https://www.youtube.com/@engineermukeshsahu', 'social'),
 ('social_twitter', 'https://twitter.com/mukeshsahu_tech', 'social'),
 ('seo_meta_title', 'MukeshSahu – Personal Learning & Technology Platform', 'seo'),
 ('seo_meta_description', 'Explore verified IT jobs, professional courses with video integration, top AI tools directory, and technical blogs by Mukesh Sahu.', 'seo'),

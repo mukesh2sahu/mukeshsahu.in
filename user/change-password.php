@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $upd->execute([':pwd' => $newHash, ':uid' => $userId]);
 
             set_flash('success', 'Your password has been changed successfully.');
-            header('Location: ' . APP_URL . '/user/change-password.php');
+            header('Location: ' . APP_URL . '/user/change-password');
             exit;
         } else {
             $errors[] = 'Your current password is incorrect.';
@@ -85,7 +85,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                 <?php endif; ?>
 
-                <form method="POST" action="<?= APP_URL ?>/user/change-password.php" novalidate>
+                <form method="POST" action="<?= APP_URL ?>/user/change-password" novalidate>
                     <?= csrf_field(); ?>
 
                     <div class="mb-3">

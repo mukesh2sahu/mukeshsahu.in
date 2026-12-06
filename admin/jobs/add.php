@@ -95,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         log_activity('Add Job', 'jobs', "Added new job '$title' at '$companyName' (#$newJobId)");
         set_flash('success', "Job opening for '$title' created successfully.");
-        header('Location: ' . ADMIN_URL . '/jobs/index.php');
+        header('Location: ' . ADMIN_URL . '/jobs/index');
         exit;
     }
 }
@@ -111,7 +111,7 @@ require_once __DIR__ . '/../includes/header.php';
             <h4 class="fs-5 fw-bold text-dark mb-0">Publish New IT Job</h4>
             <span class="text-muted small">Fill out all job information to publish for platform members</span>
         </div>
-        <a href="<?= ADMIN_URL ?>/jobs/index.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= ADMIN_URL ?>/jobs/index" class="btn btn-outline-secondary btn-sm">
             &larr; Back to Job List
         </a>
     </div>
@@ -128,7 +128,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= ADMIN_URL ?>/jobs/add.php" novalidate>
+    <form method="POST" action="<?= ADMIN_URL ?>/jobs/add" novalidate>
         <?= csrf_field(); ?>
 
         <div class="row g-3 mb-3">

@@ -313,6 +313,22 @@ function extract_youtube_id(string $urlOrId): string {
 }
 
 /**
+ * Resolve course thumbnail URL cleanly from local file or external URL
+ */
+function get_course_thumbnail_url(?string $thumbnail, ?string $fallbackUrl = null): string {
+    $thumb = trim((string)$thumbnail);
+    if ($thumb !== '') {
+        if (preg_match('#^https?://#i', $thumb)) {
+            return $thumb;
+        }
+        if (file_exists(APP_ROOT . '/assets/uploads/thumbnails/' . $thumb)) {
+            return ASSETS_URL . '/uploads/thumbnails/' . $thumb;
+        }
+    }
+    return $fallbackUrl ?: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop&q=80';
+}
+
+/**
  * File upload helper with MIME verification
  */
 function upload_image_file(array $file, string $subfolder = 'uploads'): array {
@@ -397,8 +413,8 @@ function is_lecture_completed(int $userId, int $courseId, int $lectureId): bool 
 function recalculate_course_progress(int $userId, int $courseId): float {
     $db = get_db();
     
-    // Count total lectures in this course
-    $stmt = $db->prepare("SELECT COUNT(*) FROM course_lectures WHERE course_id = :cid");
+    // Count total approved lectures in this course
+    $stmt = $db->prepare("SELECT COUNT(*) FROM course_lectures WHERE course_id = :cid AND approval_status = 'approved'");
     $stmt->execute([':cid' => $courseId]);
     $totalLectures = (int)$stmt->fetchColumn();
 
@@ -406,8 +422,13 @@ function recalculate_course_progress(int $userId, int $courseId): float {
         return 0.0;
     }
 
-    // Count completed lectures for user
-    $stmt = $db->prepare("SELECT COUNT(*) FROM lecture_progress WHERE user_id = :uid AND course_id = :cid AND is_completed = 1");
+    // Count completed approved lectures for user
+    $stmt = $db->prepare("
+        SELECT COUNT(*) 
+        FROM lecture_progress lp
+        JOIN course_lectures cl ON lp.lecture_id = cl.id
+        WHERE lp.user_id = :uid AND lp.course_id = :cid AND lp.is_completed = 1 AND cl.approval_status = 'approved'
+    ");
     $stmt->execute([':uid' => $userId, ':cid' => $courseId]);
     $completedLectures = (int)$stmt->fetchColumn();
 

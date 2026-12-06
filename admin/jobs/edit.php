@@ -22,7 +22,7 @@ $job = $stmt->fetch();
 
 if (!$job) {
     set_flash('danger', 'Job posting not found.');
-    header('Location: ' . ADMIN_URL . '/jobs/index.php');
+    header('Location: ' . ADMIN_URL . '/jobs/index');
     exit;
 }
 
@@ -104,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         log_activity('Edit Job', 'jobs', "Updated job '$title' (#$jobId)");
         set_flash('success', "Job opening for '$title' updated successfully.");
-        header('Location: ' . ADMIN_URL . '/jobs/index.php');
+        header('Location: ' . ADMIN_URL . '/jobs/index');
         exit;
     }
 }
@@ -120,7 +120,7 @@ require_once __DIR__ . '/../includes/header.php';
             <h4 class="fs-5 fw-bold text-dark mb-0">Edit Job: <?= e($job['title']) ?></h4>
             <span class="text-muted small">Company: <?= e($job['company_name']) ?></span>
         </div>
-        <a href="<?= ADMIN_URL ?>/jobs/index.php" class="btn btn-outline-secondary btn-sm">
+        <a href="<?= ADMIN_URL ?>/jobs/index" class="btn btn-outline-secondary btn-sm">
             &larr; Back to Job List
         </a>
     </div>
@@ -137,7 +137,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= ADMIN_URL ?>/jobs/edit.php?id=<?= $job['id'] ?>" novalidate>
+    <form method="POST" action="<?= ADMIN_URL ?>/jobs/edit?id=<?= $job['id'] ?>" novalidate>
         <?= csrf_field(); ?>
 
         <div class="row g-3 mb-3">

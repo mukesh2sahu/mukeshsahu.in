@@ -27,7 +27,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete') {
     } else {
         set_flash('danger', 'Invalid security token.');
     }
-    header('Location: ' . ADMIN_URL . '/blogs/index.php');
+    header('Location: ' . ADMIN_URL . '/blogs/index');
     exit;
 }
 
@@ -52,7 +52,7 @@ require_once __DIR__ . '/../includes/header.php';
             <h4 class="fs-5 fw-bold text-dark mb-1">Technology Articles</h4>
             <p class="text-muted small mb-0">Total <?= count($blogs) ?> engineering articles published</p>
         </div>
-        <a href="<?= ADMIN_URL ?>/blogs/add.php" class="btn btn-primary-custom btn-sm">
+        <a href="<?= ADMIN_URL ?>/blogs/add" class="btn btn-primary-custom btn-sm">
             <i class="fa-solid fa-pen-nib me-1"></i> Write New Article
         </a>
     </div>
@@ -77,7 +77,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <td class="fw-bold text-muted"><?= $b['id'] ?></td>
                         <td>
                             <div class="fw-bold text-dark">
-                                <a href="<?= APP_URL ?>/blog-detail.php?slug=<?= e($b['slug']) ?>" target="_blank" class="text-dark hover-primary">
+                                <a href="<?= APP_URL ?>/blog-detail?slug=<?= e($b['slug']) ?>" target="_blank" class="text-dark hover-primary">
                                     <?= e($b['title']) ?>
                                 </a>
                             </div>
@@ -108,13 +108,13 @@ require_once __DIR__ . '/../includes/header.php';
                         </td>
                         <td class="text-end">
                             <div class="d-flex justify-content-end gap-1">
-                                <a href="<?= APP_URL ?>/blog-detail.php?slug=<?= e($b['slug']) ?>" target="_blank" class="btn btn-sm btn-outline-info" title="View Live Article">
+                                <a href="<?= APP_URL ?>/blog-detail?slug=<?= e($b['slug']) ?>" target="_blank" class="btn btn-sm btn-outline-info" title="View Live Article">
                                     <i class="fa-solid fa-eye"></i>
                                 </a>
-                                <a href="<?= ADMIN_URL ?>/blogs/edit.php?id=<?= $b['id'] ?>" class="btn btn-sm btn-outline-secondary" title="Edit Article">
+                                <a href="<?= ADMIN_URL ?>/blogs/edit?id=<?= $b['id'] ?>" class="btn btn-sm btn-outline-secondary" title="Edit Article">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </a>
-                                <a href="<?= ADMIN_URL ?>/blogs/index.php?action=delete&id=<?= $b['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-danger" title="Delete Article" onclick="return confirm('Delete this blog post permanently?');">
+                                <a href="<?= ADMIN_URL ?>/blogs/index?action=delete&id=<?= $b['id'] ?>&token=<?= csrf_token() ?>" class="btn btn-sm btn-outline-danger" title="Delete Article" onclick="return confirm('Delete this blog post permanently?');">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </a>
                             </div>
