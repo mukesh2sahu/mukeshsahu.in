@@ -165,14 +165,28 @@ require_once __DIR__ . '/includes/header.php';
                     <a href="<?= APP_URL ?>/watch?course_id=<?= $course['id'] ?><?= $targetLec ? '&lecture_id=' . $targetLec : '' ?>" class="btn btn-primary-custom w-100 py-2 justify-content-center mb-3">
                         <i class="fa-solid fa-play me-2"></i> <?= $perc > 0 ? 'Resume Watching' : 'Start Course Now' ?>
                     </a>
-                <?php else: ?>
-                    <div class="text-center mb-3">
-                        <span class="badge bg-success-subtle text-success fs-6 px-3 py-1 mb-2">100% Free for Members</span>
-                        <div class="text-muted small">Full video access included with your registered account.</div>
+                <?php else:
+                    $coursePrice = (float)($course['price'] ?? 499.00);
+                ?>
+                    <div class="text-center mb-3 p-3 rounded-3 bg-light border">
+                        <?php if ($coursePrice > 0): ?>
+                            <div class="small text-muted text-uppercase fw-semibold mb-1">Course Price</div>
+                            <div class="fs-2 fw-bold text-dark mb-1"><?= e(format_course_price($coursePrice)) ?></div>
+                            <div class="small text-success fw-semibold"><i class="fa-solid fa-qrcode me-1"></i> Instant UPI QR Checkout</div>
+                        <?php else: ?>
+                            <span class="badge bg-success-subtle text-success fs-6 px-3 py-1 mb-2">100% Free for Members</span>
+                            <div class="text-muted small">Full video access included with your registered account.</div>
+                        <?php endif; ?>
                     </div>
-                    <a href="<?= APP_URL ?>/modules/courses/enroll?id=<?= $course['id'] ?>" class="btn btn-primary-custom w-100 py-2 justify-content-center mb-3">
-                        <i class="fa-solid fa-graduation-cap me-2"></i> Enroll in Course
-                    </a>
+                    <?php if ($coursePrice > 0): ?>
+                        <a href="<?= APP_URL ?>/checkout?course_id=<?= $course['id'] ?>" class="btn btn-primary-custom w-100 py-2 justify-content-center mb-3 shadow-sm">
+                            <i class="fa-solid fa-bag-shopping me-2"></i> Checkout &amp; Buy (<?= e(format_course_price($coursePrice)) ?>)
+                        </a>
+                    <?php else: ?>
+                        <a href="<?= APP_URL ?>/modules/courses/enroll?id=<?= $course['id'] ?>" class="btn btn-primary-custom w-100 py-2 justify-content-center mb-3">
+                            <i class="fa-solid fa-graduation-cap me-2"></i> Enroll in Free Course
+                        </a>
+                    <?php endif; ?>
                 <?php endif; ?>
 
                 <ul class="list-unstyled small text-secondary mb-0 pt-2 border-top">

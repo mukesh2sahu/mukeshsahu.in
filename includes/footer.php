@@ -63,12 +63,12 @@ $twitter = get_setting('social_twitter', 'https://twitter.com');
             <div class="col-lg-3 col-md-6 col-6">
                 <h5>Featured Tracks</h5>
                 <ul class="list-unstyled">
-                    <li><a href="<?= APP_URL ?>/courses" class="footer-link">Core PHP & MySQL</a></li>
-                    <li><a href="<?= APP_URL ?>/courses" class="footer-link">Python & AI Engineering</a></li>
-                    <li><a href="<?= APP_URL ?>/courses" class="footer-link">Modern React.js & Redux</a></li>
-                    <li><a href="<?= APP_URL ?>/courses" class="footer-link">LangChain & LangGraph</a></li>
+                    <li><a href="<?= APP_URL ?>/courses" class="footer-link">C Programming Series</a></li>
+                    <li><a href="<?= APP_URL ?>/playlists" class="footer-link">AI Lab &amp; AI Revolution</a></li>
+                    <li><a href="<?= APP_URL ?>/playlists" class="footer-link">Power BI &amp; Web Projects</a></li>
+                    <li><a href="<?= APP_URL ?>/playlists" class="footer-link">NIMCET &amp; MCA Prep</a></li>
                     <li><a href="<?= APP_URL ?>/ai-tools" class="footer-link">AI Coding Assistants</a></li>
-                    <li><a href="<?= APP_URL ?>/jobs" class="footer-link">Remote Developer Jobs</a></li>
+                    <li><a href="<?= APP_URL ?>/jobs" class="footer-link">Off-Campus IT Jobs</a></li>
                 </ul>
             </div>
 

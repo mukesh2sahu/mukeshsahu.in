@@ -21,6 +21,7 @@ $title = '';
 $slug = '';
 $categoryId = $categories[0]['id'] ?? 1;
 $skillLevel = 'Beginner';
+$price = '499.00';
 $duration = '12 Hours';
 $totalLectures = 0;
 $language = 'English & Hindi';
@@ -40,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $slug = trim($_POST['slug'] ?? '');
     $categoryId = (int)($_POST['category_id'] ?? 1);
     $skillLevel = $_POST['skill_level'] ?? 'Beginner';
+    $price = max(0, (float)($_POST['price'] ?? 499));
     $duration = trim($_POST['duration'] ?? '');
     $totalLectures = (int)($_POST['total_lectures'] ?? 0);
     $language = trim($_POST['language'] ?? 'English & Hindi');
@@ -76,8 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $createdBy = current_user_id();
 
         $stmt = $db->prepare("
-            INSERT INTO courses (category_id, title, slug, thumbnail, description, instructor_name, skill_level, duration, total_lectures, language, playlist_url, is_featured, status, created_by, created_at)
-            VALUES (:cat, :title, :slug, :thumb, :desc, :instructor, :level, :duration, :total_lecs, :lang, :playlist, :feat, :status, :created_by, NOW())
+            INSERT INTO courses (category_id, title, slug, thumbnail, description, instructor_name, skill_level, price, duration, total_lectures, language, playlist_url, is_featured, status, created_by, created_at)
+            VALUES (:cat, :title, :slug, :thumb, :desc, :instructor, :level, :price, :duration, :total_lecs, :lang, :playlist, :feat, :status, :created_by, NOW())
         ");
         $stmt->execute([
             ':cat'        => $categoryId,
@@ -87,6 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':desc'       => $description,
             ':instructor' => $instructorName,
             ':level'      => $skillLevel,
+            ':price'      => $price,
             ':duration'   => $duration,
             ':total_lecs' => $totalLectures,
             ':lang'       => $language,
@@ -159,7 +162,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <label for="instructor_name" class="form-label fw-semibold small">Instructor Name</label>
                 <input type="text" class="form-control" id="instructor_name" name="instructor_name" value="<?= e($instructorName) ?>" required>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label for="skill_level" class="form-label fw-semibold small">Skill Level</label>
                 <select class="form-select" id="skill_level" name="skill_level">
                     <option value="Beginner" <?= $skillLevel === 'Beginner' ? 'selected' : '' ?>>Beginner</option>
@@ -168,7 +171,11 @@ require_once __DIR__ . '/../includes/header.php';
                     <option value="All Levels" <?= $skillLevel === 'All Levels' ? 'selected' : '' ?>>All Levels</option>
                 </select>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
+                <label for="price" class="form-label fw-semibold small">Price (₹ INR, 0 = Free)</label>
+                <input type="number" step="0.01" min="0" class="form-control" id="price" name="price" value="<?= e((string)$price) ?>" required>
+            </div>
+            <div class="col-md-2">
                 <label for="duration" class="form-label fw-semibold small">Duration</label>
                 <input type="text" class="form-control" id="duration" name="duration" value="<?= e($duration) ?>" placeholder="e.g. 18 Hours" required>
             </div>

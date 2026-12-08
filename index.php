@@ -283,6 +283,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
 </section>
 
 <!-- 4. Featured Courses Section -->
+<?php if (!empty($featuredCourses)): ?>
 <section class="section-padding" id="featured-courses">
     <div class="container-fluid px-3 px-md-4 px-xl-5">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
@@ -311,7 +312,9 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                         <div class="course-body">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <span class="card-tag tag-blue"><?= e($course['category_name']) ?></span>
-                                <span class="badge bg-light text-dark border"><?= e($course['skill_level']) ?></span>
+                                <span class="badge <?= (float)($course['price'] ?? 0) > 0 ? 'bg-primary-subtle text-primary border border-primary-subtle fw-bold' : 'bg-success-subtle text-success border border-success-subtle fw-bold' ?>">
+                                    <?= e(format_course_price($course['price'] ?? 0)) ?>
+                                </span>
                             </div>
                             <h4 class="course-title">
                                 <a href="<?= APP_URL ?>/course-detail?id=<?= $course['id'] ?>" class="text-dark hover-primary">
@@ -325,11 +328,11 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                                 <div class="small text-muted">
                                     <i class="fa-solid fa-layer-group me-1 text-primary"></i> <?= (int)$course['approved_lectures_count'] ?> Lectures
                                 </div>
-                                <a href="<?= APP_URL ?>/course-detail?id=<?= $course['id'] ?>" class="btn btn-sm btn-primary-custom">
+                                <a href="<?= APP_URL ?>/<?= (is_logged_in() && (float)($course['price'] ?? 0) > 0) ? 'checkout?course_id=' . $course['id'] : 'course-detail?id=' . $course['id'] ?>" class="btn btn-sm btn-primary-custom">
                                     <?php if (is_logged_in()): ?>
-                                        Access Course <i class="fa-solid fa-play ms-1"></i>
+                                        <i class="fa-solid fa-bag-shopping me-1"></i> <?= (float)($course['price'] ?? 0) > 0 ? 'Buy ' . e(format_course_price($course['price'])) : 'Access Course' ?>
                                     <?php else: ?>
-                                        <i class="fa-solid fa-lock me-1"></i> Login to View
+                                        <i class="fa-solid fa-lock me-1"></i> <?= (float)($course['price'] ?? 0) > 0 ? 'Buy ' . e(format_course_price($course['price'])) : 'Login to View' ?>
                                     <?php endif; ?>
                                 </a>
                             </div>
@@ -340,6 +343,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- 4b. YouTube Channel Playlists Section (@engineermukeshsahu) -->
 <?php if (!empty($featuredPlaylists)): ?>

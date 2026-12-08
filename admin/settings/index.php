@@ -31,6 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'social_github'    => trim((string)($_POST['social_github'] ?? '')),
             'social_youtube'   => trim((string)($_POST['social_youtube'] ?? '')),
             'social_twitter'   => trim((string)($_POST['social_twitter'] ?? '')),
+            'payment_upi_id'   => trim((string)($_POST['payment_upi_id'] ?? 'mukesh2sahu786@okicici')),
+            'payment_payee_name' => trim((string)($_POST['payment_payee_name'] ?? 'Mukesh Sahu')),
             'seo_meta_title'   => trim((string)($_POST['seo_meta_title'] ?? '')),
             'seo_meta_description' => trim((string)($_POST['seo_meta_description'] ?? '')),
             'seo_meta_keywords'=> trim((string)($_POST['seo_meta_keywords'] ?? '')),
@@ -63,6 +65,8 @@ $linkedin = get_setting('social_linkedin', 'https://www.linkedin.com/in/mukesh-s
 $github = get_setting('social_github', 'https://github.com/mukesh2sahu');
 $youtube = get_setting('social_youtube', 'https://www.youtube.com/@engineermukeshsahu');
 $twitter = get_setting('social_twitter', 'https://twitter.com');
+$paymentUpiId = get_setting('payment_upi_id', 'mukesh2sahu786@okicici');
+$paymentPayeeName = get_setting('payment_payee_name', 'Mukesh Sahu');
 $metaTitle = get_setting('seo_meta_title', 'MukeshSahu – Personal Learning & Technology Platform');
 $metaDesc = get_setting('seo_meta_description', 'Explore verified IT jobs, professional courses with video integration, top AI tools directory, and technical blogs.');
 $metaKeywords = get_setting('seo_meta_keywords', 'Mukesh Sahu, IT Jobs, Web Development, PHP Courses, AI Tools');
@@ -211,6 +215,17 @@ require_once __DIR__ . '/../includes/header.php';
                             <span class="input-group-text bg-light text-dark"><i class="fa-brands fa-x-twitter"></i></span>
                             <input type="url" class="form-control" id="social_twitter" name="social_twitter" value="<?= e($twitter) ?>">
                         </div>
+                    </div>
+                    <div class="col-12 mt-4 pt-3 border-top">
+                        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-qrcode text-primary me-1"></i> Course Checkout UPI Settings</h6>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="payment_upi_id" class="form-label small fw-semibold">UPI ID (Displayed on Checkout)</label>
+                        <input type="text" class="form-control" id="payment_upi_id" name="payment_upi_id" value="<?= e($paymentUpiId) ?>">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="payment_payee_name" class="form-label small fw-semibold">Payee Name</label>
+                        <input type="text" class="form-control" id="payment_payee_name" name="payment_payee_name" value="<?= e($paymentPayeeName) ?>">
                     </div>
                 </div>
             </div>

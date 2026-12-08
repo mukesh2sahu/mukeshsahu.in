@@ -45,7 +45,7 @@ $user = current_user();
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= in_array($currentPage, ['courses.php', 'course-detail.php', 'watch.php']) ? 'active' : '' ?>" href="<?= APP_URL ?>/courses">
+                    <a class="nav-link <?= in_array($currentPage, ['courses.php', 'course-detail.php', 'watch.php', 'checkout.php']) ? 'active' : '' ?>" href="<?= APP_URL ?>/courses">
                         Courses
                         <?php if (!$isUserLoggedIn): ?>
                             <i class="fa-solid fa-lock badge-auth-lock" title="Login Required" data-bs-toggle="tooltip"></i>

@@ -9,10 +9,13 @@ declare(strict_types=1);
 $currentUri = $_SERVER['REQUEST_URI'] ?? '';
 $currentScript = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $ytPendingBadge = 0;
+$ordersPendingBadge = 0;
 try {
     $ytPendingBadge = (int)get_db()->query("SELECT COUNT(*) FROM youtube_videos WHERE approval_status = 'pending'")->fetchColumn();
+    $ordersPendingBadge = (int)get_db()->query("SELECT COUNT(*) FROM course_orders WHERE payment_status = 'pending'")->fetchColumn();
 } catch (Throwable $e) {
     $ytPendingBadge = 0;
+    $ordersPendingBadge = 0;
 }
 ?>
 <aside class="admin-sidebar collapse d-md-block" id="adminSidebarMenu" style="width: 260px; flex-shrink: 0;">
@@ -43,7 +46,7 @@ try {
         </li>
 
         <li class="nav-item">
-            <a class="nav-link <?= (str_contains($currentUri, '/courses/') && $currentScript !== 'enrollments.php') ? 'active' : '' ?>" href="<?= ADMIN_URL ?>/courses/index">
+            <a class="nav-link <?= (str_contains($currentUri, '/courses/') && $currentScript !== 'enrollments.php' && $currentScript !== 'orders.php') ? 'active' : '' ?>" href="<?= ADMIN_URL ?>/courses/index">
                 <i class="fa-solid fa-graduation-cap"></i> Courses & Videos
             </a>
         </li>
@@ -51,6 +54,16 @@ try {
         <li class="nav-item">
             <a class="nav-link <?= $currentScript === 'enrollments.php' ? 'active' : '' ?>" href="<?= ADMIN_URL ?>/courses/enrollments">
                 <i class="fa-solid fa-user-graduate"></i> Course Enrollments
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link <?= $currentScript === 'orders.php' ? 'active' : '' ?>" href="<?= ADMIN_URL ?>/courses/orders">
+                <i class="fa-solid fa-qrcode text-success"></i>
+                <span class="flex-grow-1">Course Orders</span>
+                <?php if ($ordersPendingBadge > 0): ?>
+                    <span class="badge bg-info text-dark rounded-pill" style="font-size: 0.7rem;"><?= $ordersPendingBadge ?></span>
+                <?php endif; ?>
             </a>
         </li>
 

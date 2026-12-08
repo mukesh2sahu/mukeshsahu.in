@@ -23,7 +23,7 @@ if ($courseId <= 0 || !$userId) {
 $db = get_db();
 
 // Verify course exists
-$stmt = $db->prepare("SELECT id, title FROM courses WHERE id = :id AND status = 'published' LIMIT 1");
+$stmt = $db->prepare("SELECT id, title, price FROM courses WHERE id = :id AND status = 'published' LIMIT 1");
 $stmt->execute([':id' => $courseId]);
 $course = $stmt->fetch();
 
@@ -33,8 +33,8 @@ if (!$course) {
     exit;
 }
 
-// Check first lecture
-$lecStmt = $db->prepare("SELECT id FROM course_lectures WHERE course_id = :cid ORDER BY order_index ASC LIMIT 1");
+// Check first approved lecture
+$lecStmt = $db->prepare("SELECT id FROM course_lectures WHERE course_id = :cid AND approval_status = 'approved' ORDER BY order_index ASC LIMIT 1");
 $lecStmt->execute([':cid' => $courseId]);
 $firstLectureId = $lecStmt->fetchColumn();
 
@@ -44,6 +44,10 @@ $check->execute([':uid' => $userId, ':cid' => $courseId]);
 $enrollment = $check->fetch();
 
 if (!$enrollment) {
+    if ((float)($course['price'] ?? 0) > 0 && !is_admin()) {
+        header('Location: ' . APP_URL . '/checkout?course_id=' . $courseId);
+        exit;
+    }
     $ins = $db->prepare("
         INSERT INTO course_enrollments (user_id, course_id, progress_percentage, last_lecture_id, enrolled_at)
         VALUES (:uid, :cid, 0, :lid, NOW())

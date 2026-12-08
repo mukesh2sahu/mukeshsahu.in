@@ -130,6 +130,7 @@ CREATE TABLE `courses` (
     `description` LONGTEXT NOT NULL,
     `instructor_name` VARCHAR(120) NOT NULL DEFAULT 'Mukesh Sahu',
     `skill_level` ENUM('Beginner', 'Intermediate', 'Advanced', 'All Levels') NOT NULL DEFAULT 'Beginner',
+    `price` DECIMAL(10,2) NOT NULL DEFAULT 499.00,
     `duration` VARCHAR(80) NOT NULL,
     `total_lectures` INT UNSIGNED NOT NULL DEFAULT 0,
     `language` VARCHAR(50) NOT NULL DEFAULT 'English & Hindi',
@@ -225,6 +226,31 @@ CREATE TABLE `course_enrollments` (
     UNIQUE KEY `uk_user_course` (`user_id`, `course_id`),
     CONSTRAINT `fk_enrollments_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_enrollments_course` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 11b. Table: course_orders (UPI QR Code Checkout Orders)
+DROP TABLE IF EXISTS `course_orders`;
+CREATE TABLE `course_orders` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `order_number` VARCHAR(40) NOT NULL UNIQUE,
+    `user_id` INT UNSIGNED NOT NULL,
+    `course_id` INT UNSIGNED NOT NULL,
+    `amount` DECIMAL(10,2) NOT NULL,
+    `upi_id` VARCHAR(120) NOT NULL,
+    `utr_number` VARCHAR(80) NOT NULL,
+    `payer_upi` VARCHAR(120) NULL,
+    `payment_screenshot` VARCHAR(255) NULL,
+    `payment_status` ENUM('pending', 'verified', 'rejected') NOT NULL DEFAULT 'pending',
+    `admin_note` VARCHAR(255) NULL,
+    `verified_by` INT UNSIGNED NULL,
+    `verified_at` DATETIME NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY `idx_orders_user` (`user_id`),
+    KEY `idx_orders_course` (`course_id`),
+    KEY `idx_orders_status` (`payment_status`),
+    CONSTRAINT `fk_orders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_orders_course` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 12. Table: lecture_progress
@@ -464,45 +490,7 @@ INSERT INTO `course_categories` (`id`, `name`, `slug`, `description`, `icon`) VA
 (11, 'Generative AI', 'generative-ai', 'Prompt engineering, diffusion models, LLM architectures, fine-tuning', 'fa-magic'),
 (12, 'LangChain and LangGraph', 'langchain-langgraph', 'Building stateful agentic workflows, multi-agent teams, and RAG', 'fa-robot');
 
--- Seed Courses
-INSERT INTO `courses` (`id`, `category_id`, `title`, `slug`, `thumbnail`, `description`, `instructor_name`, `skill_level`, `duration`, `total_lectures`, `language`, `playlist_url`, `is_featured`, `status`, `created_by`) VALUES
-(1, 1, 'Master Core PHP & MySQL: Zero to Production', 'master-core-php-mysql-zero-to-production', 'course-php.jpg', 'Comprehensive hands-on course covering Core PHP, MySQL database design, secure PDO queries, authentication systems, session management, and building real-world dynamic web applications.', 'Mukesh Sahu', 'Beginner', '18 Hours', 8, 'English & Hindi', 'https://www.youtube.com/playlist?list=PLillGF-RfqbZ7s3t6ZInY3NjEOOX7NoBv', 1, 'published', 1),
-(2, 11, 'Generative AI & LLM Masterclass with Python', 'generative-ai-llm-masterclass-python', 'course-genai.jpg', 'Deep dive into Generative AI, OpenAI & Gemini APIs, prompt engineering, vector databases (Chroma, Pinecone), retrieval-augmented generation (RAG), and deploying intelligent web apps.', 'Mukesh Sahu', 'Intermediate', '24 Hours', 6, 'English & Hindi', 'https://www.youtube.com/playlist?list=PLinedj3B30894zXo5lmsbUq7P3BfQ_vLz', 1, 'published', 1),
-(3, 4, 'Modern React.js & Redux Toolkit Complete Guide', 'modern-react-redux-toolkit-guide', 'course-react.jpg', 'Master React 18+ from scratch. Learn components, props, hooks (useState, useEffect, useMemo, custom hooks), Redux Toolkit, client-side routing, and API integration with real projects.', 'Mukesh Sahu', 'Beginner', '16 Hours', 6, 'English & Hindi', 'https://www.youtube.com/playlist?list=PLu0W_9lII9agx63oZnT6IyhcMIbUMNMdt', 1, 'published', 1),
-(4, 12, 'Autonomous AI Agents with LangChain & LangGraph', 'autonomous-ai-agents-langchain-langgraph', 'course-langchain.jpg', 'Learn to build production-grade autonomous agentic workflows using LangChain, LangGraph, tool-calling LLMs, structured outputs, memory persistence, and multi-agent coordination.', 'Mukesh Sahu', 'Advanced', '14 Hours', 4, 'English & Hindi', 'https://www.youtube.com/playlist?list=PLz-ep5ojrnQSNf0_9sBshWwG3f_VjOQvW', 1, 'published', 1);
-
--- Seed Course Modules
-INSERT INTO `course_modules` (`id`, `course_id`, `title`, `description`, `order_index`) VALUES
-(1, 1, 'Module 1: PHP Fundamentals & Syntax', 'Getting started with PHP syntax, variables, data types, and control structures', 1),
-(2, 1, 'Module 2: Database Connectivity with PDO', 'Relational database schema, MySQL queries, and PDO prepared statements', 2),
-(3, 1, 'Module 3: Authentication & Security Best Practices', 'Hashing, session security, CSRF defense, and role management', 3),
-(4, 2, 'Module 1: Foundations of Generative AI & LLMs', 'Understanding transformers, tokens, temperature, and prompt engineering', 1),
-(5, 2, 'Module 2: Building Production RAG Pipelines', 'Vector embeddings, semantic search, and document retrieval', 2),
-(6, 3, 'Module 1: React Fundamentals & Hooks', 'JSX, component tree, state management, and lifecycle effects', 1),
-(7, 4, 'Module 1: LangChain & LangGraph Architecture', 'Chains, prompt templates, agent graphs, and checkpointing', 1);
-
--- Seed Course Lectures (Real embedded educational YouTube videos)
-INSERT INTO `course_lectures` (`id`, `course_id`, `module_id`, `title`, `description`, `youtube_video_id`, `duration_minutes`, `order_index`, `is_free_preview`, `approval_status`) VALUES
-(1, 1, 1, 'PHP Introduction & Environment Setup', 'How PHP works on Apache/Nginx, setting up XAMPP, and writing your first PHP script.', '2eebptXfEvw', 25, 1, 1, 'approved'),
-(2, 1, 1, 'PHP Data Types, Variables & Conditionals', 'Deep dive into scalar and compound data types, operators, and conditional logic.', 'zZ6vybT1HQs', 30, 2, 0, 'approved'),
-(3, 1, 2, 'Connecting to MySQL with PHP PDO', 'Why PDO is preferred over mysqli, DSN configuration, error handling, and prepared statements.', 'kEW6f7Pilc4', 35, 3, 0, 'approved'),
-(4, 1, 2, 'Building CRUD Operations with Prepared Statements', 'Step-by-step implementation of Create, Read, Update, and Delete with SQL injection defense.', '3rAea_yLdNA', 40, 4, 0, 'approved'),
-(5, 1, 3, 'Secure User Registration & Password Hashing', 'Implementing password_hash and password_verify with input sanitization.', 'gCo6JqGMi30', 30, 5, 0, 'approved'),
-(6, 1, 3, 'Session Management, Cookies & CSRF Protection', 'Protecting user sessions, preventing session hijacking, and generating CSRF tokens.', 'V3pzpZ-V1gM', 35, 6, 0, 'approved'),
-(7, 2, 4, 'Introduction to Large Language Models & APIs', 'Learn the basics of LLMs, tokenization, API keys, and interacting with modern AI models.', 'aircAruvnKk', 35, 1, 1, 'approved'),
-(8, 2, 4, 'Effective Prompt Engineering Techniques', 'Master zero-shot, few-shot, chain-of-thought, and system instructions for reliable AI outputs.', 'jC4v5AS4RIM', 45, 2, 0, 'approved'),
-(9, 2, 5, 'Vector Databases & Text Embeddings', 'Demystifying dense vector representations and storing embeddings in Chroma/Pinecone.', 'QdDoFfkVkcw', 50, 3, 0, 'approved'),
-(10, 3, 6, 'React 18 Crash Course & Modern Architecture', 'Understanding virtual DOM, components, props, and standard Vite/React project setup.', 'w7ejDZ8SWv8', 45, 1, 1, 'approved'),
-(11, 3, 6, 'State Management with useState & useEffect', 'Mastering synchronous state updates and managing side effects cleanly.', 'O6P86uwfdR0', 40, 2, 0, 'approved'),
-(12, 4, 7, 'LangGraph Crash Course: Building Stateful AI Agents', 'Introduction to nodes, edges, state graphs, and conditional branching for autonomous agents.', '9Bpc6m0v7p4', 60, 1, 1, 'approved');
-
--- Seed Course Enrollment for demo user
-INSERT INTO `course_enrollments` (`id`, `user_id`, `course_id`, `progress_percentage`, `last_lecture_id`) VALUES
-(1, 2, 1, 33.33, 1);
-
-INSERT INTO `lecture_progress` (`user_id`, `course_id`, `lecture_id`, `is_completed`) VALUES
-(2, 1, 1, 1),
-(2, 1, 2, 1);
+-- Courses are populated from admin-created or synced @engineermukeshsahu playlists (no hardcoded demo courses)
 
 -- Seed AI Tool Categories
 INSERT INTO `ai_tool_categories` (`id`, `name`, `slug`, `icon`, `description`) VALUES
@@ -580,6 +568,8 @@ INSERT INTO `website_settings` (`setting_key`, `setting_value`, `setting_group`)
 ('social_github', 'https://github.com/mukesh2sahu', 'social'),
 ('social_youtube', 'https://www.youtube.com/@engineermukeshsahu', 'social'),
 ('social_twitter', 'https://twitter.com/mukeshsahu_tech', 'social'),
+('payment_upi_id', 'mukesh2sahu786@okicici', 'payment'),
+('payment_payee_name', 'Mukesh Sahu', 'payment'),
 ('seo_meta_title', 'MukeshSahu – Personal Learning & Technology Platform', 'seo'),
 ('seo_meta_description', 'Explore verified IT jobs, professional courses with video integration, top AI tools directory, and technical blogs by Mukesh Sahu.', 'seo'),
 ('seo_meta_keywords', 'Mukesh Sahu, IT Jobs, Web Development, PHP Courses, AI Tools, Technology Blog, Python, React', 'seo');

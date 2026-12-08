@@ -40,12 +40,18 @@ if (!$course) {
     exit;
 }
 
-// 2. Ensure User is Enrolled (Auto-enroll if needed)
+// 2. Ensure User has Purchased / Enrolled (or is Admin; free courses auto-enroll)
 $enrollStmt = $db->prepare("SELECT * FROM course_enrollments WHERE user_id = :uid AND course_id = :cid LIMIT 1");
 $enrollStmt->execute([':uid' => $userId, ':cid' => $courseId]);
 $enrollment = $enrollStmt->fetch();
 
+$coursePrice = (float)($course['price'] ?? 0);
 if (!$enrollment) {
+    if ($coursePrice > 0 && !is_admin()) {
+        set_flash('warning', 'Please complete UPI checkout to unlock "' . e($course['title']) . '".');
+        header('Location: ' . APP_URL . '/checkout?course_id=' . $courseId);
+        exit;
+    }
     $ins = $db->prepare("INSERT INTO course_enrollments (user_id, course_id, progress_percentage, enrolled_at) VALUES (:uid, :cid, 0, NOW())");
     $ins->execute([':uid' => $userId, ':cid' => $courseId]);
     $progressPercentage = 0.0;

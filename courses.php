@@ -187,7 +187,9 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="course-body">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <span class="card-tag tag-blue"><?= e($c['category_name']) ?></span>
-                                <span class="badge bg-light text-dark border"><?= e($c['skill_level']) ?></span>
+                                <span class="badge <?= (float)($c['price'] ?? 0) > 0 ? 'bg-primary-subtle text-primary border border-primary-subtle fw-bold' : 'bg-success-subtle text-success border border-success-subtle fw-bold' ?>">
+                                    <?= e(format_course_price($c['price'] ?? 0)) ?>
+                                </span>
                             </div>
 
                             <h4 class="course-title">
@@ -224,9 +226,13 @@ require_once __DIR__ . '/includes/header.php';
                                     <a href="<?= APP_URL ?>/watch?course_id=<?= $c['id'] ?><?= $targetLectureId ? '&lecture_id=' . $targetLectureId : '' ?>" class="btn btn-sm btn-success">
                                         <?= $perc > 0 ? 'Resume' : 'Watch' ?> <i class="fa-solid fa-play ms-1"></i>
                                     </a>
+                                <?php elseif ((float)($c['price'] ?? 0) > 0): ?>
+                                    <a href="<?= APP_URL ?>/checkout?course_id=<?= $c['id'] ?>" class="btn btn-sm btn-primary-custom">
+                                        <i class="fa-solid fa-bag-shopping me-1"></i> Checkout <?= e(format_course_price($c['price'])) ?>
+                                    </a>
                                 <?php else: ?>
                                     <a href="<?= APP_URL ?>/modules/courses/enroll?id=<?= $c['id'] ?>" class="btn btn-sm btn-primary-custom">
-                                        Enroll Now <i class="fa-solid fa-arrow-right ms-1"></i>
+                                        Enroll Free <i class="fa-solid fa-arrow-right ms-1"></i>
                                     </a>
                                 <?php endif; ?>
                             </div>

@@ -37,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? '');
     $categoryId = (int)($_POST['category_id'] ?? $course['category_id']);
     $skillLevel = $_POST['skill_level'] ?? 'Beginner';
+    $price = max(0, (float)($_POST['price'] ?? ($course['price'] ?? 499)));
     $duration = trim($_POST['duration'] ?? '');
     $language = trim($_POST['language'] ?? 'English & Hindi');
     $instructorName = trim($_POST['instructor_name'] ?? 'Mukesh Sahu');
@@ -69,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 description = :desc,
                 instructor_name = :instructor,
                 skill_level = :level,
+                price = :price,
                 duration = :duration,
                 language = :lang,
                 playlist_url = :playlist,
@@ -84,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':desc'       => $description,
             ':instructor' => $instructorName,
             ':level'      => $skillLevel,
+            ':price'      => $price,
             ':duration'   => $duration,
             ':lang'       => $language,
             ':playlist'   => $playlistUrl,
@@ -155,7 +158,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <label for="instructor_name" class="form-label fw-semibold small">Instructor Name</label>
                 <input type="text" class="form-control" id="instructor_name" name="instructor_name" value="<?= e($course['instructor_name']) ?>" required>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label for="skill_level" class="form-label fw-semibold small">Skill Level</label>
                 <select class="form-select" id="skill_level" name="skill_level">
                     <option value="Beginner" <?= $course['skill_level'] === 'Beginner' ? 'selected' : '' ?>>Beginner</option>
@@ -164,7 +167,11 @@ require_once __DIR__ . '/../includes/header.php';
                     <option value="All Levels" <?= $course['skill_level'] === 'All Levels' ? 'selected' : '' ?>>All Levels</option>
                 </select>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
+                <label for="price" class="form-label fw-semibold small">Price (₹ INR, 0 = Free)</label>
+                <input type="number" step="0.01" min="0" class="form-control" id="price" name="price" value="<?= e((string)($course['price'] ?? '499.00')) ?>" required>
+            </div>
+            <div class="col-md-2">
                 <label for="duration" class="form-label fw-semibold small">Duration</label>
                 <input type="text" class="form-control" id="duration" name="duration" value="<?= e($course['duration']) ?>" required>
             </div>

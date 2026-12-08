@@ -54,6 +54,9 @@ require_once __DIR__ . '/../includes/header.php';
             <p class="text-muted small mb-0">Total <?= count($courses) ?> online courses managed</p>
         </div>
         <div class="d-flex gap-2">
+            <a href="<?= ADMIN_URL ?>/courses/orders" class="btn btn-outline-success btn-sm">
+                <i class="fa-solid fa-qrcode me-1"></i> Course Orders
+            </a>
             <a href="<?= ADMIN_URL ?>/courses/enrollments" class="btn btn-outline-primary btn-sm">
                 <i class="fa-solid fa-user-graduate me-1"></i> View All Enrollments
             </a>
@@ -70,7 +73,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <th style="width: 50px;">#ID</th>
                     <th>Thumbnail & Course Title</th>
                     <th>Category</th>
-                    <th>Level</th>
+                    <th>Price</th>
                     <th>Duration</th>
                     <th>Lectures</th>
                     <th>Enrolled</th>
@@ -101,7 +104,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <span class="badge bg-primary-subtle text-primary border small"><?= e($c['category_name']) ?></span>
                         </td>
                         <td>
-                            <span class="badge bg-light text-dark border small"><?= e($c['skill_level']) ?></span>
+                            <span class="badge bg-light text-dark border fw-bold small"><?= e(format_course_price($c['price'] ?? 0)) ?></span>
                         </td>
                         <td>
                             <span class="small text-secondary"><?= e($c['duration']) ?></span>

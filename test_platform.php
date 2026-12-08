@@ -82,7 +82,7 @@ $restrictedPages = [
     '/jobs',
     '/courses',
     '/ai-tools',
-    '/watch?course_id=1',
+    '/watch?course_id=8',
     '/user/dashboard',
     '/admin/dashboard'
 ];
@@ -169,7 +169,7 @@ $adminPages = [
     '/admin/users/index' => 'User Management',
     '/admin/jobs/index' => 'IT Job Openings Management',
     '/admin/courses/index' => 'Course &amp; Video Curriculum Management',
-    '/admin/courses/modules?course_id=1' => 'Curriculum &amp; Video Integration',
+    '/admin/courses/modules?course_id=8' => 'Curriculum &amp; Video Integration',
     '/admin/youtube/index' => 'YouTube Video Approvals',
     '/admin/ai-tools/index' => 'AI Platforms &amp; Tools Directory Management',
     '/admin/blogs/index' => 'Technology Articles &amp; Tutorials Management',

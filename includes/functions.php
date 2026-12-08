@@ -458,3 +458,17 @@ function format_salary(?string $salary): string {
     $clean = trim(preg_replace('/\s+/', ' ', $clean));
     return $clean ?: 'Competitive';
 }
+
+/**
+ * Format Course Price in INR
+ */
+function format_course_price($price): string {
+    $amount = (float)$price;
+    if ($amount <= 0) {
+        return 'Free';
+    }
+    if (fmod($amount, 1.0) === 0.0) {
+        return '₹' . number_format($amount, 0);
+    }
+    return '₹' . number_format($amount, 2);
+}
