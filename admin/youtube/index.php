@@ -131,9 +131,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 WHERE playlist_id = :pid
             ");
             $upd->execute([':st' => $newStatus, ':aid' => $adminId, ':pid' => $targetPlaylist]);
+
+            // Sync playlist-level homepage approval when approving or rejecting an entire playlist
+            $updPl = $db->prepare("UPDATE youtube_playlists SET approval_status = :st WHERE playlist_id = :pid");
+            $updPl->execute([':st' => $newStatus, ':pid' => $targetPlaylist]);
+
             sync_course_lecture_approval($db, $ytIds, $newStatus);
             log_activity('Playlist Bulk Approval', 'youtube', "Set playlist $targetPlaylist (" . count($ytIds) . " videos) to $newStatus");
-            set_flash('success', "All " . count($ytIds) . " videos in the playlist marked as " . ucfirst($newStatus) . ".");
+            set_flash('success', "All " . count($ytIds) . " videos in the playlist and its homepage status marked as " . ucfirst($newStatus) . ".");
+        }
+        header('Location: ' . $redirectUrl);
+        exit;
+    }
+
+    // 4. Explicitly approve or hide a playlist on the website homepage
+    if ($action === 'set_playlist_approval') {
+        $targetPlaylist = trim((string)($_POST['target_playlist_id'] ?? ''));
+        $newStatus = $_POST['new_status'] ?? '';
+        if ($targetPlaylist !== '' && in_array($newStatus, ['approved', 'pending', 'rejected'], true)) {
+            $updPl = $db->prepare("UPDATE youtube_playlists SET approval_status = :st WHERE playlist_id = :pid");
+            $updPl->execute([':st' => $newStatus, ':pid' => $targetPlaylist]);
+            log_activity('Playlist Homepage Visibility', 'youtube', "Set playlist $targetPlaylist homepage visibility to $newStatus");
+
+            if ($newStatus === 'approved') {
+                $cntStmt = $db->prepare("SELECT COUNT(*) FROM youtube_videos WHERE playlist_id = :pid AND approval_status = 'approved'");
+                $cntStmt->execute([':pid' => $targetPlaylist]);
+                $appCount = (int)$cntStmt->fetchColumn();
+                if ($appCount === 0) {
+                    set_flash('warning', "Playlist marked Approved for homepage, but it has 0 approved videos yet. Approve at least one video for it to appear on the homepage.");
+                } else {
+                    set_flash('success', "Playlist approved for the homepage ($appCount approved videos visible).");
+                }
+            } else {
+                set_flash('success', "Playlist hidden from the homepage (" . ucfirst($newStatus) . ").");
+            }
         }
         header('Location: ' . $redirectUrl);
         exit;
@@ -153,15 +184,22 @@ $statsRow = $db->query("
 ")->fetch();
 
 $playlistsList = $db->query("
-    SELECT p.playlist_id, p.title, p.category,
+    SELECT p.playlist_id, p.title, p.category, p.approval_status,
            COUNT(v.id) AS total_videos,
            SUM(v.approval_status = 'approved') AS approved_videos,
            SUM(v.approval_status = 'pending') AS pending_videos
     FROM youtube_playlists p
     LEFT JOIN youtube_videos v ON p.playlist_id = v.playlist_id
-    GROUP BY p.playlist_id, p.title, p.category, p.order_index
+    GROUP BY p.playlist_id, p.title, p.category, p.approval_status, p.order_index
     ORDER BY p.order_index ASC
 ")->fetchAll();
+
+$homepageApprovedPlaylistsCount = 0;
+foreach ($playlistsList as $plItem) {
+    if (($plItem['approval_status'] ?? 'pending') === 'approved' && (int)$plItem['approved_videos'] > 0) {
+        $homepageApprovedPlaylistsCount++;
+    }
+}
 
 // Build filtered query
 $where = [];
@@ -241,6 +279,112 @@ require_once __DIR__ . '/../includes/header.php';
                 <h3 class="fs-3 fw-bold text-dark mb-0"><?= (int)($statsRow['total_count'] ?? 0) ?></h3>
             </div>
         </a>
+    </div>
+</div>
+
+<!-- Homepage Playlist Visibility Approvals -->
+<div class="custom-card p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+        <div>
+            <h4 class="fs-5 fw-bold text-dark mb-1">
+                <i class="fa-solid fa-layer-group text-primary me-2"></i>Homepage Playlist Approvals
+                <span class="badge bg-success-subtle text-success border border-success-subtle ms-2"><?= $homepageApprovedPlaylistsCount ?> Live on Homepage</span>
+            </h4>
+            <p class="text-muted small mb-0">Only playlists set to <strong>Approved</strong> (with at least 1 approved video) will appear on the website homepage.</p>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#homepagePlaylistsCollapse" aria-expanded="false">
+            <i class="fa-solid fa-sliders me-1"></i> Manage Playlists (<?= count($playlistsList) ?>)
+        </button>
+    </div>
+
+    <div class="collapse show" id="homepagePlaylistsCollapse">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Playlist</th>
+                        <th>Category</th>
+                        <th class="text-center">Approved Videos</th>
+                        <th class="text-center">Homepage Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($playlistsList as $pl): ?>
+                        <?php
+                            $plStatus = $pl['approval_status'] ?? 'pending';
+                            $appVids = (int)$pl['approved_videos'];
+                            $totVids = (int)$pl['total_videos'];
+                            $isLiveOnHome = ($plStatus === 'approved' && $appVids > 0);
+                        ?>
+                        <tr>
+                            <td>
+                                <a href="?playlist_id=<?= urlencode($pl['playlist_id']) ?>&status=all" class="fw-semibold text-dark text-decoration-none">
+                                    <?= e($pl['title']) ?>
+                                </a>
+                            </td>
+                            <td><span class="badge bg-light text-secondary border"><?= e($pl['category']) ?></span></td>
+                            <td class="text-center small">
+                                <span class="fw-semibold <?= $appVids > 0 ? 'text-success' : 'text-muted' ?>"><?= $appVids ?></span> / <?= $totVids ?>
+                            </td>
+                            <td class="text-center">
+                                <?php if ($isLiveOnHome): ?>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        <i class="fa-solid fa-circle-check me-1"></i>Approved (Homepage)
+                                    </span>
+                                <?php elseif ($plStatus === 'approved'): ?>
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                        <i class="fa-solid fa-triangle-exclamation me-1"></i>Approved (0 Videos)
+                                    </span>
+                                <?php elseif ($plStatus === 'rejected'): ?>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                        <i class="fa-solid fa-ban me-1"></i>Rejected
+                                    </span>
+                                <?php else: ?>
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                        <i class="fa-regular fa-eye-slash me-1"></i>Hidden (Pending)
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <?php if ($plStatus !== 'approved'): ?>
+                                    <form method="POST" action="<?= e($redirectUrl) ?>" class="d-inline">
+                                        <?= csrf_field(); ?>
+                                        <input type="hidden" name="action" value="set_playlist_approval">
+                                        <input type="hidden" name="target_playlist_id" value="<?= e($pl['playlist_id']) ?>">
+                                        <input type="hidden" name="new_status" value="approved">
+                                        <button type="submit" class="btn btn-outline-success btn-sm" title="Approve playlist for homepage">
+                                            <i class="fa-solid fa-check me-1"></i>Approve for Homepage
+                                        </button>
+                                    </form>
+                                    <?php if ($appVids === 0 && $totVids > 0): ?>
+                                        <form method="POST" action="<?= e($redirectUrl) ?>" class="d-inline ms-1" onsubmit="return confirm('Approve this playlist AND all <?= $totVids ?> of its videos for the homepage?');">
+                                            <?= csrf_field(); ?>
+                                            <input type="hidden" name="action" value="playlist_bulk_status">
+                                            <input type="hidden" name="target_playlist_id" value="<?= e($pl['playlist_id']) ?>">
+                                            <input type="hidden" name="new_status" value="approved">
+                                            <button type="submit" class="btn btn-success btn-sm" title="Approve playlist and all videos">
+                                                <i class="fa-solid fa-check-double me-1"></i>+ All Videos
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                <?php else: ?>
+                                    <form method="POST" action="<?= e($redirectUrl) ?>" class="d-inline">
+                                        <?= csrf_field(); ?>
+                                        <input type="hidden" name="action" value="set_playlist_approval">
+                                        <input type="hidden" name="target_playlist_id" value="<?= e($pl['playlist_id']) ?>">
+                                        <input type="hidden" name="new_status" value="pending">
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm" title="Hide playlist from homepage">
+                                            <i class="fa-regular fa-eye-slash me-1"></i>Hide from Homepage
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 

@@ -189,9 +189,11 @@ CREATE TABLE `youtube_playlists` (
     `description` TEXT NULL,
     `thumbnail` VARCHAR(500) NULL,
     `is_featured` TINYINT(1) NOT NULL DEFAULT 0,
+    `approval_status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
     `order_index` INT UNSIGNED NOT NULL DEFAULT 1,
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY `uniq_playlist_id` (`playlist_id`)
+    UNIQUE KEY `uniq_playlist_id` (`playlist_id`),
+    INDEX `idx_pl_approval` (`approval_status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `youtube_videos` (
@@ -524,7 +526,8 @@ INSERT INTO `blog_categories` (`id`, `name`, `slug`, `description`) VALUES
 (5, 'Data Science', 'data-science', 'Big data, statistical analysis, visualization, and predictive science'),
 (6, 'Career Guidance', 'career-guidance', 'Resume tips, interview preparation, portfolio building, and industry insights'),
 (7, 'IT Industry News', 'it-industry-news', 'Tech trends, cloud migration, cybersecurity updates, and tech economy'),
-(8, 'Tutorials', 'tutorials', 'Step-by-step practical guides to build real-world software applications');
+(8, 'Tutorials', 'tutorials', 'Step-by-step practical guides to build real-world software applications'),
+(9, 'Tech News', 'tech-news', 'Latest technology updates, software releases, startups, and innovation');
 
 -- Seed Blog Tags
 INSERT INTO `blog_tags` (`id`, `name`, `slug`) VALUES

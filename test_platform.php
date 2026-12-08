@@ -63,7 +63,7 @@ function assert_test($description, $condition, $details = '') {
 
 // 1. Public Pages (Guest Access via clean extensionless URLs)
 $publicPages = [
-    '/index' => 'Welcome to <span class="gradient-text">MukeshSahu</span>',
+    '/index' => 'Welcome to the <span class="gradient-text">Learning Portal</span>',
     '/about' => 'Mukesh Sahu',
     '/playlists' => 'YouTube Playlists',
     '/blogs' => 'Technology & Engineering Insights',

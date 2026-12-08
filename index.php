@@ -9,8 +9,8 @@ $pageTitle = 'Home | Personal Learning & Technology Platform';
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/youtube-playlists.php';
 
-$featuredPlaylists = get_featured_youtube_playlists(4);
-$allPlaylistsCount = count(get_youtube_playlists());
+$featuredPlaylists = get_featured_youtube_playlists(8);
+$allPlaylistsCount = count($featuredPlaylists);
 $categories = get_youtube_playlist_categories();
 
 $db = get_db();
@@ -65,7 +65,15 @@ $latestBlogs = $blogsStmt->fetchAll();
 // Stats counter
 $totalUsers = $db->query("SELECT COUNT(*) FROM users")->fetchColumn();
 $totalJobs = $db->query("SELECT COUNT(*) FROM jobs WHERE status = 'published'")->fetchColumn();
-$totalCourses = $db->query("SELECT COUNT(*) FROM courses WHERE status = 'published'")->fetchColumn();
+$totalCourses = $db->query("
+    SELECT COUNT(*)
+    FROM courses c
+    WHERE c.status = 'published'
+      AND EXISTS (
+          SELECT 1 FROM course_lectures cl
+          WHERE cl.course_id = c.id AND cl.approval_status = 'approved'
+      )
+")->fetchColumn();
 $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active'")->fetchColumn();
 ?>
 
@@ -78,7 +86,7 @@ $totalAiTools = $db->query("SELECT COUNT(*) FROM ai_tools WHERE status = 'active
                     <i class="fa-solid fa-sparkles"></i> Welcome to the Official Platform
                 </div>
                 <h1 class="hero-title">
-                    Welcome to <span class="gradient-text">MukeshSahu</span>
+                    Welcome to the <span class="gradient-text">Learning Portal</span>
                 </h1>
                 <p class="hero-subheading">
                     Explore IT Opportunities, Learn New Technologies, Discover AI Tools, and Stay Updated. A unified personal platform bridging real-world engineering with industry careers.

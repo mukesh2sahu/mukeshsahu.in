@@ -1488,7 +1488,7 @@ function get_approved_youtube_playlists_from_db(): array
     $db = get_db();
 
     $plRows = $db->query("
-        SELECT playlist_id, title, category, description, thumbnail, is_featured, order_index
+        SELECT playlist_id, title, category, description, thumbnail, is_featured, approval_status, order_index
         FROM youtube_playlists
         ORDER BY order_index ASC, id ASC
     ")->fetchAll();
@@ -1524,15 +1524,16 @@ function get_approved_youtube_playlists_from_db(): array
         }
         $firstVidId = $approvedVideos[0]['videoId'];
         $result[] = [
-            'id'          => $pid,
-            'title'       => $row['title'],
-            'category'    => $row['category'],
-            'featured'    => (bool)$row['is_featured'],
-            'description' => (string)($row['description'] ?? ''),
-            'url'         => "https://www.youtube.com/playlist?list={$pid}",
-            'thumbnail'   => "https://i.ytimg.com/vi/{$firstVidId}/hqdefault.jpg",
-            'video_count' => count($approvedVideos),
-            'videos'      => $approvedVideos,
+            'id'              => $pid,
+            'title'           => $row['title'],
+            'category'        => $row['category'],
+            'featured'        => (bool)$row['is_featured'],
+            'approval_status' => $row['approval_status'] ?? 'pending',
+            'description'     => (string)($row['description'] ?? ''),
+            'url'             => "https://www.youtube.com/playlist?list={$pid}",
+            'thumbnail'       => "https://i.ytimg.com/vi/{$firstVidId}/hqdefault.jpg",
+            'video_count'     => count($approvedVideos),
+            'videos'          => $approvedVideos,
         ];
     }
 
@@ -1566,15 +1567,19 @@ function get_youtube_playlists(?string $category = null, ?string $search = null)
 }
 
 /**
- * Fetch featured admin-approved playlists (for homepage showcase)
+ * Fetch admin-approved playlists for the homepage showcase.
+ * Requires both playlist-level approval_status = 'approved' and >= 1 approved video.
  */
-function get_featured_youtube_playlists(int $limit = 4): array
+function get_featured_youtube_playlists(int $limit = 8): array
 {
     $all = get_approved_youtube_playlists_from_db();
-    usort($all, function ($a, $b) {
+    $approvedPlaylists = array_values(array_filter($all, function ($pl) {
+        return ($pl['approval_status'] ?? 'pending') === 'approved';
+    }));
+    usort($approvedPlaylists, function ($a, $b) {
         return ($b['featured'] ? 1 : 0) <=> ($a['featured'] ? 1 : 0);
     });
-    return array_slice($all, 0, $limit);
+    return array_slice($approvedPlaylists, 0, $limit);
 }
 
 /**
